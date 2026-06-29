@@ -262,9 +262,9 @@ function seasonStats(list) {
   const map = {};
   for (const g of valid(list)) {
     const k = g.season + '|' + g.venue;
-    if (!map[k]) map[k] = {season:g.season,venue:g.venue,gp:0,w:0,l:0,otl:0,sa:0,ga:0,so:0};
+    if (!map[k]) map[k] = {season:g.season,venue:g.venue,gp:0,w:0,l:0,otl:0,sa:0,ga:0,en:0,so:0};
     const s = map[k];
-    s.gp++; s.sa+=g.sa||0; s.ga+=g.ga||0;
+    s.gp++; s.sa+=g.sa||0; s.ga+=g.ga||0; s.en+=g.en||0;
     if(g.result==='W')s.w++; else if(g.result==='L')s.l++; else if(g.result==='OTL')s.otl++;
     if(g.ga===0) s.so++;
   }
@@ -278,7 +278,8 @@ function careerTotals(list) {
     gp:vg.length, w:vg.filter(g=>g.result==='W').length,
     l:vg.filter(g=>g.result==='L').length, otl:vg.filter(g=>g.result==='OTL').length,
     sa, ga, sv:sa-ga, svp:sa>0?(sa-ga)/sa:0,
-    gaa:vg.length>0?ga/vg.length:0, so:vg.filter(g=>g.ga===0).length
+    en:vg.reduce((t,g)=>t+(g.en||0),0),
+    gaa:vg.length>0?(ga-vg.reduce((t,g)=>t+(g.en||0),0))/vg.length:0, so:vg.filter(g=>g.ga===0).length
   };
 }
 
@@ -339,7 +340,7 @@ function renderDashboard() {
   let tSA=0,tGA=0,tGP=0,tW=0,tL=0,tOTL=0,tSO=0;
   const rows = seasons.map(s=>{
     tSA+=s.sa;tGA+=s.ga;tGP+=s.gp;tW+=s.w;tL+=s.l;tOTL+=s.otl;tSO+=s.so;
-    const sv=s.sa-s.ga, svp=s.sa>0?(s.sa-s.ga)/s.sa:0, gaa=s.gp>0?(s.ga/s.gp).toFixed(2):'—';
+    const sv=s.sa-s.ga, svp=s.sa>0?(s.sa-s.ga)/s.sa:0, gaa=s.gp>0?((s.ga-s.en)/s.gp).toFixed(2):'—';
     return `<tr>
       <td>${s.season}</td><td>${s.venue}</td><td>${s.gp}</td>
       <td class="W">${s.w}</td><td class="L">${s.l}</td><td class="OTL">${s.otl}</td>
@@ -348,7 +349,7 @@ function renderDashboard() {
       <td>${gaa}</td><td>${s.so}</td>
     </tr>`;
   }).join('');
-  const tSvp=tSA>0?(tSA-tGA)/tSA:0, tGaa=tGP>0?(tGA/tGP).toFixed(2):'—';
+  const tSvp=tSA>0?(tSA-tGA)/tSA:0, tEN=seasons.reduce((t,s)=>t+(s.en||0),0), tGaa=tGP>0?((tGA-tEN)/tGP).toFixed(2):'—';
   document.getElementById('season-tbody').innerHTML = rows.length
     ? rows + `<tr class="tot"><td>CAREER TOTAL</td><td>All</td><td>${tGP}</td>
         <td>${tW}</td><td>${tL}</td><td>${tOTL}</td>
@@ -382,7 +383,8 @@ function renderSeasonDetail() {
   const list=games.filter(g=>g.season===s).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const vg=list.filter(g=>(g.sa||0)>0);
   const sa=vg.reduce((t,g)=>t+(g.sa||0),0), ga=vg.reduce((t,g)=>t+(g.ga||0),0);
-  const svp=sa>0?(sa-ga)/sa:0, gaa=vg.length>0?(ga/vg.length).toFixed(2):'—';
+  const en=vg.reduce((t,g)=>t+(g.en||0),0);
+  const svp=sa>0?(sa-ga)/sa:0, gaa=vg.length>0?((ga-en)/vg.length).toFixed(2):'—';
   const w=vg.filter(g=>g.result==='W').length, l=vg.filter(g=>g.result==='L').length, otl=vg.filter(g=>g.result==='OTL').length;
   el.innerHTML=`
     <div class="hero-grid" style="grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin-bottom:20px">
