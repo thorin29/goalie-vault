@@ -7,7 +7,8 @@ A self-hosted stats tracker for hockey goalies. One small Docker container, your
 - Career, season, team and per-rink stats: GP, record, SA, GA, saves, SV%, GAA, shutouts
 - Save-percentage-by-season chart, personal bests and your last five games
 - Game list with search, filters, sortable columns and a totals row for whatever you've filtered (handy for "how do I do against this team?")
-- Bulk edit: tick games (or every game matching your filters) and set season, team, rink, location or division for all of them at once, with undo
+- Regular season and playoff games marked separately, with stats for each
+- Bulk edit: tick games (or every game matching your filters) and set season, team, game type, rink, location or division for all of them at once, with undo
 - Add and **edit** games, with a live preview of exactly what will be saved and checks that stop impossible entries
 - Pick-or-add menus for season, rink, division and opponent, so names stay consistent
 - Rinks with locations under them (e.g. an organization with several arenas), stats by rink and by location, and a period length per rink so new games record minutes played automatically
@@ -68,6 +69,7 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
   "date": "2026-10-12",
   "season": "Winter 2026",
   "team": "Blue Line",
+  "playoff": false,
   "venue": "City Ice",
   "rink": "North",
   "div": "DU",
@@ -83,7 +85,7 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
 }
 ```
 
-`team` is your team (optional). `venue` is the rink or organization and `rink` is the location within it (optional). `ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`; new games get 3 × the rink's period length. It's stored for reference and doesn't affect any stat.
+`team` is your team (optional). `playoff` is `true` for playoff games. `venue` is the rink or organization and `rink` is the location within it (optional). `ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`; new games get 3 × the rink's period length. It's stored for reference and doesn't affect any stat.
 
 ## API
 

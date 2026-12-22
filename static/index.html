@@ -114,6 +114,7 @@ tr.dim td{color:var(--faint)}
 .tag.so{background:var(--w-bg);color:var(--w)}
 .tag.en{background:var(--otl-bg);color:var(--otl)}
 .tag.ns{background:var(--line2);color:var(--muted);margin-left:0}
+.tag.po{background:var(--gold-bg);color:#8a5300;border:1px solid #f0d58a}
 .tag.ot{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
 .empty{text-align:center;padding:36px 16px;color:var(--muted)}
 .row-actions{display:flex;gap:2px;justify-content:flex-end}
@@ -268,7 +269,7 @@ tr.sel td{background:#fff8e6!important}
 @media (max-width:760px){.bulk{top:96px}}
 .bulk-top{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:14px 16px 0}
 .bulk-top b{font-size:15px}
-.bulk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:10px 16px 12px}
+.bulk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:10px 16px 12px}
 @media (max-width:1000px){.bulk-grid{grid-template-columns:1fr 1fr}}
 .bulk .actions{padding:0 16px 14px}
 .link-btn{background:none;border:none;color:var(--data);cursor:pointer;font-size:13px;padding:0;font-weight:600}
@@ -318,6 +319,10 @@ footer b{color:var(--gold)}
         <div class="card-hdr"><span class="title">Save percentage by season</span><span class="sub" id="chart-sub"></span></div>
         <div class="chart" id="chart"></div>
       </div>
+      <div class="card" id="type-card" hidden>
+        <div class="card-hdr"><span class="title">Regular season vs playoffs</span></div>
+        <div class="tbl-wrap"><table id="type-table"></table></div>
+      </div>
       <div class="card">
         <div class="card-hdr"><span class="title">By team</span></div>
         <div class="tbl-wrap"><table id="team-table"></table></div>
@@ -354,6 +359,9 @@ footer b{color:var(--gold)}
       <div class="fg"><label for="f-season">Season</label><select id="f-season" class="dd-enhance"></select></div>
       <div class="fg"><label for="f-team">Team</label><select id="f-team" class="dd-enhance"></select></div>
       <div class="fg"><label for="f-venue">Rink / event</label><select id="f-venue" class="dd-enhance"></select></div>
+      <div class="fg"><label for="f-type">Game type</label><select id="f-type" class="dd-enhance">
+        <option value="">All games</option><option value="reg">Regular season</option><option value="po">Playoffs</option>
+      </select></div>
       <div class="fg"><label for="f-result">Result</label><select id="f-result" class="dd-enhance">
         <option value="">All results</option><option value="W">Wins</option><option value="L">Losses</option>
         <option value="OTL">OT/SO losses</option><option value="T">Ties</option><option value="ND">No decision</option>
@@ -370,6 +378,7 @@ footer b{color:var(--gold)}
       <div class="fg"><label for="b-venue">Rink / event</label><input type="text" id="b-venue" placeholder="Keep as is"></div>
       <div class="fg"><label for="b-rink">Location</label><input type="text" id="b-rink" placeholder="Keep as is"></div>
       <div class="fg"><label for="b-div">Division</label><input type="text" id="b-div" placeholder="Keep as is"></div>
+      <div class="fg"><label for="b-type">Game type</label><select id="b-type" class="dd-enhance"><option value="">Keep as is</option><option value="reg">Regular season</option><option value="po">Playoffs</option></select></div>
     </div>
     <div class="actions"><button class="btn btn-primary btn-sm" type="button" id="bulk-apply">Apply to selected</button><button class="btn btn-danger btn-sm" type="button" id="bulk-delete">Delete selected</button></div>
   </div>
@@ -406,7 +415,12 @@ footer b{color:var(--gold)}
         <div class="fg span2"><label for="f-venue-in">Rink / event</label><input type="text" id="f-venue-in" placeholder="Pick or add a rink"><span class="hint" id="rink-hint"></span></div>
         <div class="fg span2"><label for="f-rink">Location</label><input type="text" id="f-rink" placeholder="Optional, e.g. North"><span class="hint" id="loc-hint"></span></div>
         <div class="fg"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="DU, DM…"></div>
-        <div class="fg span3"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add an opponent"></div>
+        <div class="fg"><span class="lbl">Game type</span>
+          <div class="seg" role="radiogroup" aria-label="Game type">
+            <label><input type="radio" name="gtype" value="reg" checked><span>Regular</span></label>
+            <label><input type="radio" name="gtype" value="po"><span>Playoffs</span></label>
+          </div></div>
+        <div class="fg span2"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add an opponent"></div>
 
         <div class="form-section"><span class="num">2</span>Final score</div>
         <div class="fg"><label for="f-gf">Goals for</label><div class="step"><input type="number" id="f-gf" min="0" inputmode="numeric" placeholder="—"></div></div>
@@ -498,7 +512,7 @@ footer b{color:var(--gold)}
 
 <script>
 'use strict';
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const PERIODS = 3;
 
 // ── Small helpers ────────────────────────────────────────────────────────────
@@ -853,7 +867,7 @@ function renderDashboard() {
   if (a.missing) bits.push(`${a.missing} game${a.missing > 1 ? 's' : ''} with no shot data ${a.missing > 1 ? 'aren’t' : 'isn’t'} counted`);
   if (a.en) bits.push(`${a.en} empty-net goal${a.en > 1 ? 's' : ''} not charged to you`);
   $('hero-note').textContent = bits.join(' · ');
-  renderChart(); renderTeamTable(); renderVenueTable(); renderBests(); renderRecent(); renderSplitCallout();
+  renderChart(); renderTypeTable(); renderTeamTable(); renderVenueTable(); renderBests(); renderRecent(); renderSplitCallout();
   $('season-table').innerHTML = seasonTableHTML();
 }
 
@@ -870,6 +884,17 @@ function seasonTableHTML() {
     <tbody>${rows}<tr class="tot"><td class="l">Career</td><td></td><td></td>${statCells(aggregate(games))}</tr></tbody>`;
 }
 
+function typeRowsHTML(list) {
+  const reg = list.filter(g => !g.playoff), po = list.filter(g => g.playoff);
+  return `<thead><tr><th class="l">Games</th>${STAT_HEAD}</tr></thead><tbody>
+    <tr><td class="l"><b>Regular season</b></td>${statCells(aggregate(reg))}</tr>
+    <tr><td class="l"><b>Playoffs</b> <span class="tag po">playoff</span></td>${statCells(aggregate(po))}</tr></tbody>`;
+}
+function renderTypeTable() {
+  const any = games.some(g => g.playoff);
+  $('type-card').hidden = !any;
+  if (any) $('type-table').innerHTML = typeRowsHTML(games);
+}
 function renderTeamTable() {
   const teams = [...new Set(games.map(g => g.team || ''))];
   const rows = teams.map(t => ({ t, a: aggregate(games.filter(g => (g.team || '') === t)) }))
@@ -980,14 +1005,14 @@ const COLS = [
   ['svp', 'SV%', '', g => lineOf(g).svp ?? -1],
 ];
 function filteredGames() {
-  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fr = $('f-result').value, ft = $('f-team').value;
+  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fr = $('f-result').value, ft = $('f-team').value, fty = $('f-type').value;
   const [fk, fvenue, floc] = $('f-venue').value ? JSON.parse($('f-venue').value) : [];
   return games.filter(g =>
-    (!fs || g.season === fs) && (!fr || g.result === fr) && (!ft || (g.team || '') === JSON.parse(ft)) &&
+    (!fs || g.season === fs) && (!fr || g.result === fr) && (!fty || (fty === 'po') === !!g.playoff) && (!ft || (g.team || '') === JSON.parse(ft)) &&
     (!fk || ((g.venue || '') === fvenue && (fk === 'v' || (fk === 'r' && (g.rink || '') === floc) || (fk === 'n' && !g.rink)))) &&
     (!q || [g.opponent, g.season, g.team, g.notes, g.div, g.venue, g.rink].some(v => String(v || '').toLowerCase().includes(q))));
 }
-const resultCell = g => `${pill(g.result)}${g.ot ? `<span class="tag ot">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}`;
+const resultCell = g => `${pill(g.result)}${g.playoff ? '<span class="tag po">playoff</span>' : ''}${g.ot ? `<span class="tag ot">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}`;
 const actionsCell = g => `<div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit" aria-label="Edit game">${ICON.edit}</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete" aria-label="Delete game">${ICON.del}</button></div>`;
 function renderGames() {
   const col = COLS.find(c => c[0] === sort.key) || COLS[0];
@@ -1049,8 +1074,9 @@ const selectedVenue = () => { const v = [...new Set(games.filter(g => selected.h
 async function bulkApply() {
   const ch = {};
   for (const [k, id] of BULK) { const v = $(id).value.trim(); if (v) ch[k] = v; }
+  if ($('b-type').value) ch.playoff = $('b-type').value === 'po';
   if (!Object.keys(ch).length) { toast('Fill in at least one box to change.', { err: true }); return; }
-  const n = selected.size, desc = BULK.filter(([k]) => ch[k]).map(([k, , label]) => `${label} → ${ch[k]}`).join(', ');
+  const n = selected.size, desc = [...BULK.filter(([k]) => ch[k]).map(([k, , label]) => `${label} → ${ch[k]}`), ...('playoff' in ch ? [ch.playoff ? 'playoffs' : 'regular season'] : [])].join(', ');
   if (!confirm(`Change ${n} game${n === 1 ? '' : 's'}: ${desc}?`)) return;
   const before = games, len = ch.venue ? rinkLength(ch.venue) : null;
   const next = games.map(g => {
@@ -1061,7 +1087,7 @@ async function bulkApply() {
   });
   try {
     await api('PUT', '/api/games', next);
-    games = next; selected.clear(); BULK.forEach(([, id]) => $(id).value = ''); refresh();
+    games = next; selected.clear(); BULK.forEach(([, id]) => $(id).value = ''); setSelect('b-type', ''); refresh();
     toast(`Updated ${n} game${n === 1 ? '' : 's'}: ${desc}`, { action: 'Undo', onAction: () => bulkUndo(before) });
   } catch (e) { toast('Not saved: ' + e.message, { err: true }); }
 }
@@ -1079,7 +1105,7 @@ async function bulkUndo(before) {
 function bulkFromSeason() {
   if (!$('f-detail').value) return;
   const [season, team] = JSON.parse($('f-detail').value);
-  $('q').value = ''; $('f-venue').value = ''; $('f-result').value = '';
+  $('q').value = ''; $('f-venue').value = ''; $('f-result').value = ''; $('f-type').value = '';
   $('f-season').value = season;
   const tv = JSON.stringify(team);
   $('f-team').value = [...$('f-team').options].some(o => o.value === tv) ? tv : '';
@@ -1099,6 +1125,7 @@ function renderSeasonDetail() {
       <div class="big"><div class="l">GAA</div><div class="v">${fmtGaa(a.gaa)}</div><div class="s">${a.ga} goals against${a.en ? ` (+${a.en} empty-net)` : ''}</div></div>
       <div class="big"><div class="l">Record</div><div class="v">${record(a)}</div><div class="s">${a.gp} GP · ${a.so} SO${a.missing ? ` · ${a.missing} without shots` : ''}</div></div>
     </div>
+    ${list.some(g => g.playoff) ? `<div class="card" style="margin-top:12px"><div class="tbl-wrap"><table>${typeRowsHTML(list)}</table></div></div>` : ''}
     <div class="card" style="margin-top:12px"><div class="tbl-wrap"><table>
       <thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Where</th><th class="l">Result</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th></th></tr></thead>
       <tbody>${list.map(g => { const x = lineOf(g), c = counts(g); return `<tr class="${c ? '' : 'dim'}">
@@ -1198,13 +1225,15 @@ function fillPickers() {
 // ── Add / edit form ──────────────────────────────────────────────────────────
 const F = id => $(id);
 const otValue = () => document.querySelector('input[name=ot]:checked')?.value || '';
+const isPlayoffForm = () => document.querySelector('input[name=gtype]:checked')?.value === 'po';
+const setGType = po => { document.querySelector(`input[name=gtype][value="${po ? 'po' : 'reg'}"]`).checked = true; };
 const setOT = v => { const r = document.querySelector(`input[name=ot][value="${v || ''}"]`); if (r) r.checked = true; };
 function readForm() {
   return {
     date: F('f-date').value, season: F('f-season-in').value.trim(), team: F('f-team-in').value.trim(), venue: F('f-venue-in').value.trim(),
     rink: F('f-rink').value.trim(), div: F('f-div').value.trim(), opponent: F('f-opp').value.trim(),
     gf: intOrNull(F('f-gf').value), ga: int(F('f-ga').value), en: int(F('f-en').value), ot: otValue(),
-    sa: int(F('f-sa').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
+    playoff: isPlayoffForm(), sa: int(F('f-sa').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
   };
 }
 function autoResult(f) {
@@ -1262,6 +1291,7 @@ function renderPreview() {
       ${v.errs.map(m => `<div class="msg err">${esc(m)}</div>`).join('')}
       ${v.warns.map(m => `<div class="msg warn">${esc(m)}</div>`).join('')}
       ${v.infos.map(m => `<div class="msg info">${esc(m)}</div>`).join('')}
+      ${f.playoff ? '<div class="msg info">Playoff game.</div>' : ''}
       ${f.en ? `<div class="msg info">${f.en} empty-net goal${f.en > 1 ? 's' : ''} won’t count against you.</div>` : ''}
     </div>`;
   $('save-btn').disabled = v.errs.length > 0;
@@ -1275,7 +1305,7 @@ function startNewGame(clearSticky) {
   $('edit-flag').classList.remove('show');
   $('save-btn').textContent = 'Save game';
   ['f-date', 'f-opp', 'f-gf', 'f-ga', 'f-en', 'f-sa', 'f-notes'].forEach(id => F(id).value = '');
-  setOT(''); setSelect('f-res', 'auto');
+  setOT(''); setGType(false); setSelect('f-res', 'auto');
   const last = clearSticky ? {} : store.get('gv-last', {});
   F('f-season-in').value = last.season || ''; F('f-team-in').value = last.team || ''; F('f-venue-in').value = last.venue || ''; F('f-rink').value = last.rink || ''; F('f-div').value = last.div || '';
   renderPreview();
@@ -1290,7 +1320,7 @@ function startEdit(id) {
   F('f-date').value = g.date || ''; F('f-season-in').value = g.season || ''; F('f-team-in').value = g.team || ''; F('f-venue-in').value = g.venue || '';
   F('f-rink').value = g.rink || ''; F('f-div').value = g.div || ''; F('f-opp').value = g.opponent || '';
   F('f-gf').value = g.gf ?? ''; F('f-ga').value = g.ga ?? ''; F('f-en').value = g.en || '';
-  setOT(g.ot); F('f-sa').value = g.sa ?? ''; F('f-notes').value = g.notes || '';
+  setOT(g.ot); setGType(g.playoff); F('f-sa').value = g.sa ?? ''; F('f-notes').value = g.notes || '';
   // Keep the saved decision unless the score already gives the same answer.
   const auto = autoResult({ gf: intOrNull(g.gf), ga: int(g.ga), ot: g.ot || '' });
   setSelect('f-res', (auto && auto === g.result) ? 'auto' : (['W', 'L', 'OTL', 'T', 'ND'].includes(g.result) ? g.result : 'auto'));
@@ -1404,6 +1434,7 @@ function normalizeGame(g) {
     season: String(g.season ?? '').trim(), team: String(g.team ?? '').trim(), venue: String(g.venue ?? '').trim(), rink: String(g.rink ?? '').trim(), div: String(g.div ?? g.division ?? '').trim(),
     opponent: String(g.opponent ?? '').trim(),
     gf: intOrNull(g.gf ?? g.goals_for), sa: int(g.sa ?? g.shots_against), ga, en: Math.min(int(g.en), ga),
+    playoff: g.playoff === true || String(g.playoff).toLowerCase() === 'true' || /playoff/i.test(String(g.game_type ?? '')),
     result: RESULT_MAP[r] || '?', ot, mp: String(g.mp ?? '').trim(), notes: String(g.notes ?? '').trim(),
   };
 }
@@ -1436,9 +1467,9 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function exportCSV() {
-  const head = ['date', 'season', 'team', 'venue', 'location', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
+  const head = ['date', 'season', 'team', 'game_type', 'venue', 'location', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
   const rows = games.slice().sort(chrono).map(g => { const x = lineOf(g); return [
-    g.date, g.season, g.team, g.venue, g.rink, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
+    g.date, g.season, g.team, g.playoff ? 'playoff' : 'regular', g.venue, g.rink, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
     counts(g) ? x.sv : '', counts(g) ? x.svp.toFixed(3) : '', g.mp, counts(g) ? 'yes' : 'no', g.notes]; });
   const csv = [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
   download('games.csv', '\ufeff' + csv, 'text/csv');
@@ -1509,8 +1540,8 @@ document.addEventListener('click', e => {
   }
 });
 $('q').addEventListener('input', renderGames);
-['f-season', 'f-team', 'f-venue', 'f-result'].forEach(id => $(id).addEventListener('change', renderGames));
-$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-team', 'f-venue', 'f-result'].forEach(id => $(id).value = ''); syncSelects(); renderGames(); });
+['f-season', 'f-team', 'f-venue', 'f-type', 'f-result'].forEach(id => $(id).addEventListener('change', renderGames));
+$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-team', 'f-venue', 'f-type', 'f-result'].forEach(id => $(id).value = ''); syncSelects(); renderGames(); });
 $('f-detail').addEventListener('change', renderSeasonDetail);
 $('rename-season').addEventListener('click', () => editTeamSeason('season'));
 $('change-team').addEventListener('click', () => editTeamSeason('team'));

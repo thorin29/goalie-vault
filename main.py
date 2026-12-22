@@ -50,6 +50,7 @@ class Game(BaseModel):
     date: str = ""
     season: str = Field(min_length=1)   # e.g. "Fall 2026"
     team: str = ""                       # your team that season, e.g. "Blue Line" (optional)
+    playoff: bool = False                # playoff game (False = regular season)
     venue: str = ""          # rink or organization, e.g. "City Ice"
     rink: str = ""           # location within it, e.g. "North" (optional)
     div: str = ""
