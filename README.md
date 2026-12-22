@@ -22,8 +22,8 @@ A self-hosted stats tracker for hockey goalies. One small Docker container, your
 | Stat | Rule |
 |------|------|
 | Counted games | Games with 0 shots recorded are saved but left out of every stat (the scorekeeper didn't enter shots). |
-| GA | Goals charged to the goalie: goals against **minus empty-net goals**. |
-| SA | Shots on the goalie. Empty-net shots aren't included. |
+| GA | Goals charged to the goalie: goals against **minus empty-net goals**, and minus the shootout winner when you lose in a shootout (it's added to the final score but never charged to the goalie). |
+| SA | Shots on the goalie. Empty-net shots and shootout attempts aren't included. |
 | SV / SV% | SA − GA, and SV ÷ SA, shown hockey-style (`.912`). |
 | GAA | GA ÷ games played. |
 | Shutout | A counted game with **no** goals against at all. An empty-net goal ends the shutout, as in the NHL. |

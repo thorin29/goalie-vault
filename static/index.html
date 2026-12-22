@@ -433,7 +433,7 @@ footer b{color:var(--gold)}
           </div></div>
 
         <div class="form-section"><span class="num">3</span>Your line</div>
-        <div class="fg"><label for="f-sa">Shots on you</label><div class="step"><input type="number" id="f-sa" min="0" inputmode="numeric" placeholder="0"></div><span class="hint">Leave out empty-net shots</span></div>
+        <div class="fg"><label for="f-sa">Shots on you</label><div class="step"><input type="number" id="f-sa" min="0" inputmode="numeric" placeholder="0"></div><span class="hint">Leave out empty-net shots and shootout attempts</span></div>
         <div class="fg"><label for="f-en">Empty-net goals</label><div class="step"><input type="number" id="f-en" min="0" inputmode="numeric" placeholder="0"></div><span class="hint">Not charged to you</span></div>
         <div class="fg span2"><label for="f-res">Decision</label><select id="f-res" class="dd-enhance">
           <option value="auto">Auto, from the score</option><option value="W">Win</option><option value="L">Loss</option>
@@ -512,7 +512,7 @@ footer b{color:var(--gold)}
 
 <script>
 'use strict';
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.5.1';
 const PERIODS = 3;
 
 // ── Small helpers ────────────────────────────────────────────────────────────
@@ -589,13 +589,19 @@ function minutesOf(g) {
   else m = parseFloat(s);
   return Number.isFinite(m) && m > 0 ? m : null;
 }
+// A shootout winner is added to the final score but never charged to the goalie.
+// Imported games stored 0 for goals-for when the score wasn't known; their GA is
+// already the goalie's own number, so they're left alone.
+const IMPORT_NOTE = /^(HockeyShift ID|Imported from|USAH)/i;
+const scoreKnown = g => g.gf != null && g.gf !== '' && !(int(g.gf) === 0 && IMPORT_NOTE.test(g.notes || ''));
+const soGoal = g => (g.ot === 'SO' && g.result === 'OTL' && scoreKnown(g) && int(g.ga) === int(g.gf) + 1) ? 1 : 0;
 function lineOf(g) {
-  const sa = int(g.sa), ga = int(g.ga), en = Math.min(int(g.en), ga);
-  const gga = ga - en;
-  return { sa, ga: gga, totalGA: ga, en, sv: Math.max(sa - gga, 0), svp: sa > 0 ? Math.max(sa - gga, 0) / sa : null };
+  const sa = int(g.sa), ga = int(g.ga), so = soGoal(g), en = Math.min(int(g.en), ga - so);
+  const gga = ga - so - en;
+  return { sa, ga: gga, totalGA: ga, en, so, sv: Math.max(sa - gga, 0), svp: sa > 0 ? Math.max(sa - gga, 0) / sa : null };
 }
 const counts = g => int(g.sa) > 0;               // no shot data → left out of stats
-const isShutout = g => counts(g) && int(g.ga) === 0 && g.result !== 'ND';
+const isShutout = g => counts(g) && int(g.ga) - soGoal(g) === 0 && g.result !== 'ND';
 
 function aggregate(list) {
   const vg = list.filter(counts);
@@ -1249,7 +1255,7 @@ function validate(f) {
   if (!f.opponent) errs.push('Opponent is required.');
   if (!f.date) warns.push('No date: the game will sort by its season instead.');
   if (f.en > f.ga) errs.push('Empty-net goals can’t be more than total goals against.');
-  const gga = f.ga - Math.min(f.en, f.ga);
+  const gga = lineOf({ ...f, result: result === 'BAD' ? null : result }).ga;
   if (f.sa > 0 && gga > f.sa) errs.push(`You can’t allow ${gga} goal${gga === 1 ? '' : 's'} on ${f.sa} shot${f.sa === 1 ? '' : 's'}. Check shots on you.`);
   if (f.sa === 0) infos.push('No shots entered: the game is saved but left out of your stats.');
   if (f.resultChoice === 'auto') {
@@ -1276,7 +1282,7 @@ function renderRinkHint(f) {
 }
 function renderPreview() {
   const f = readForm(), v = validate(f);
-  const x = lineOf({ ...f });
+  const x = lineOf({ ...f, result: v.result && v.result !== 'BAD' ? v.result : null });
   $('preview').innerHTML = `
     <h4>What gets saved</h4>
     <div class="pv-grid">
@@ -1291,11 +1297,12 @@ function renderPreview() {
       ${v.errs.map(m => `<div class="msg err">${esc(m)}</div>`).join('')}
       ${v.warns.map(m => `<div class="msg warn">${esc(m)}</div>`).join('')}
       ${v.infos.map(m => `<div class="msg info">${esc(m)}</div>`).join('')}
+      ${x.so ? '<div class="msg info">The shootout winner counts in the final score but isn’t charged to you.</div>' : ''}
       ${f.playoff ? '<div class="msg info">Playoff game.</div>' : ''}
       ${f.en ? `<div class="msg info">${f.en} empty-net goal${f.en > 1 ? 's' : ''} won’t count against you.</div>` : ''}
     </div>`;
   $('save-btn').disabled = v.errs.length > 0;
-  F('f-sa').parentElement.classList.toggle('bad', f.sa > 0 && (f.ga - Math.min(f.en, f.ga)) > f.sa);
+  F('f-sa').parentElement.classList.toggle('bad', f.sa > 0 && x.ga > f.sa);
   F('f-en').parentElement.classList.toggle('bad', f.en > f.ga);
   renderRinkHint(f);
 }
