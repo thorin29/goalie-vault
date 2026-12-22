@@ -9,7 +9,7 @@ A self-hosted stats tracker for hockey goalies. One small Docker container, your
 - Game list with search, filters, sortable columns and a totals row for whatever you've filtered (handy for "how do I do against this team?")
 - Add and **edit** games, with a live preview of exactly what will be saved and checks that stop impossible entries
 - Pick-or-add menus for season, rink, division and opponent, so names stay consistent
-- Period length per rink, so new games record minutes played automatically
+- Rinks with locations under them (e.g. an organization with several arenas), stats by rink and by location, and a period length per rink so new games record minutes played automatically
 - Rename or merge seasons in one step
 - Import and export (JSON and CSV)
 - Automatic backup before every change, with one-click restore
@@ -53,7 +53,7 @@ Everything lives in the `/data` volume:
 
 ```
 /data/games.json      your games
-/data/settings.json   rink period lengths
+/data/settings.json   rinks: period length and locations
 /data/backups/        the last 50 versions of games.json
 ```
 
@@ -66,7 +66,8 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
   "id": "a1b2c3d4e5",
   "date": "2026-10-12",
   "season": "Winter 2026",
-  "venue": "Main Rink",
+  "venue": "City Ice",
+  "rink": "North",
   "div": "DU",
   "opponent": "Chaos",
   "gf": 4,
@@ -80,7 +81,7 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
 }
 ```
 
-`ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`; new games get 3 × the rink's period length. It's stored for reference and doesn't affect any stat.
+`venue` is the rink or organization and `rink` is the location within it (optional). `ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`; new games get 3 × the rink's period length. It's stored for reference and doesn't affect any stat.
 
 ## API
 
@@ -93,7 +94,7 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
 | PUT | `/api/games` | Replace the whole list (import, rename, delete all) |
 | GET | `/api/backups` | List backups |
 | POST | `/api/backups/{name}/restore` | Restore a backup (the current list is backed up first) |
-| GET / PUT | `/api/settings` | Rink period lengths, e.g. `{"rinks": {"Main Rink": 20}}` |
+| GET / PUT | `/api/settings` | Rinks, e.g. `{"rinks": {"City Ice": {"period": 17, "locations": ["North", "South"]}}}` |
 | GET | `/api/health` | Status, version and game count |
 
 ## Releases

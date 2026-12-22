@@ -2,7 +2,7 @@
 
 Data lives in DATA_DIR (a Docker volume):
   games.json      the game list
-  settings.json   app settings (period length for each rink)
+  settings.json   rinks: period length and locations for each rink or organization
   backups/        a timestamped copy of games.json is kept before every change
 """
 from __future__ import annotations
@@ -49,7 +49,8 @@ class Game(BaseModel):
     id: Optional[str] = None
     date: str = ""
     season: str = Field(min_length=1)
-    venue: str = ""
+    venue: str = ""          # rink or organization, e.g. "City Ice"
+    rink: str = ""           # location within it, e.g. "North" (optional)
     div: str = ""
     opponent: str = Field(min_length=1)
     gf: Optional[int] = Field(default=None, ge=0)
@@ -61,7 +62,7 @@ class Game(BaseModel):
     mp: str = ""
     notes: str = ""
 
-    @field_validator("season", "opponent", "venue", "div", "notes", "date", "mp", mode="before")
+    @field_validator("season", "opponent", "venue", "rink", "div", "notes", "date", "mp", mode="before")
     @classmethod
     def _strip(cls, v):
         return v.strip() if isinstance(v, str) else ("" if v is None else str(v))
@@ -75,22 +76,39 @@ class Game(BaseModel):
         return v
 
 
-class Settings(BaseModel):
-    # Period length in minutes for each rink, e.g. {"Main Rink": 20}.
-    # New games at that rink get 3 × that length as minutes played.
-    rinks: dict[str, int] = Field(default_factory=dict)
+class RinkInfo(BaseModel):
+    period: Optional[int] = Field(default=None, ge=1, le=60)   # minutes per period
+    locations: list[str] = Field(default_factory=list)       # e.g. ["North", "South"]
 
-    @field_validator("rinks")
+    @field_validator("locations")
     @classmethod
-    def _sane_lengths(cls, v):
+    def _clean_locations(cls, v):
+        out, seen = [], set()
+        for name in v:
+            name = str(name).strip()
+            if name and name.lower() not in seen:
+                seen.add(name.lower())
+                out.append(name)
+        return sorted(out, key=str.lower)
+
+
+class Settings(BaseModel):
+    # Each rink or organization, e.g.
+    # {"City Ice": {"period": 17, "locations": ["North", "South"]}}.
+    # New games there get 3 × the period length as minutes played.
+    rinks: dict[str, RinkInfo] = Field(default_factory=dict)
+
+    @field_validator("rinks", mode="before")
+    @classmethod
+    def _upgrade_and_clean(cls, v):
         out = {}
-        for name, minutes in v.items():
-            name = name.strip()
+        for name, info in (v or {}).items():
+            name = str(name).strip()
             if not name:
                 continue
-            if not 1 <= minutes <= 60:
-                raise ValueError(f"period length for {name} should be 1–60 minutes")
-            out[name] = minutes
+            if isinstance(info, (int, float)):  # v2.1 stored just the period length
+                info = {"period": int(info)}
+            out[name] = info
         return out
 
 
@@ -254,7 +272,10 @@ def restore_backup(name: str):
 @app.get("/api/settings")
 def get_settings():
     data = _read_json(SETTINGS_FILE) if SETTINGS_FILE.exists() else {}
-    return {"rinks": data.get("rinks") or {}}
+    try:
+        return Settings.model_validate({"rinks": data.get("rinks") or {}}).model_dump()
+    except ValueError:
+        return {"rinks": {}}
 
 
 @app.put("/api/settings")

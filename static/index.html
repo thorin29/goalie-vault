@@ -238,10 +238,26 @@ input[type=date]{padding-right:8px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .1s;z-index:5;box-shadow:var(--shadow-pop)}
 .tip b{color:var(--gold2)}
 
-/* Rinks table in settings */
-.rinks td,.rinks th{vertical-align:middle}
-.rinks input[type=number]{width:90px;height:36px;text-align:center}
-.rinks .len{color:var(--muted);font-size:12.5px}
+/* Rinks in settings */
+.rink-row{padding:14px 18px;border-top:1px solid var(--line2)}
+.rink-row:first-child{border-top:none}
+.rink-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rink-top b{font-size:15px}
+.rink-top .sub-txt{margin-left:8px}
+.rink-len{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.rink-len input{width:72px;height:36px;text-align:center;font-weight:600}
+.rink-locs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.rink-locs .lbl{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--faint);margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--line2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:600;height:30px}
+.chip small{color:var(--muted);font-weight:500}
+.chip.rm{padding-right:4px}
+.chip button{border:none;background:none;color:var(--muted);cursor:pointer;width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1}
+.chip button:hover{background:#dfe6ee;color:var(--l)}
+.loc-add{display:inline-flex;gap:6px}
+.loc-add input{height:30px;width:170px;font-size:13px;border-radius:999px;padding:0 12px}
+.loc-add .btn{height:30px;font-size:14px;padding:0 12px;border-radius:999px}
+.sub-row td{background:#fbfcfe}
+.sub-row td:first-child{padding-left:28px;color:var(--muted)}
 
 /* Toast */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;box-shadow:var(--shadow-pop);display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 30px)}
@@ -349,8 +365,9 @@ footer b{color:var(--gold)}
         <div class="fg"><label for="f-date">Date</label><input type="date" id="f-date"></div>
         <div class="fg span3"><label for="f-season-in">Season</label><input type="text" id="f-season-in" placeholder="Pick or type a new season"></div>
         <div class="fg span2"><label for="f-venue-in">Rink / event</label><input type="text" id="f-venue-in" placeholder="Pick or add a rink"><span class="hint" id="rink-hint"></span></div>
-        <div class="fg span2"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="Pick or add a division"><span class="hint"></span></div>
-        <div class="fg span4"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add a team"></div>
+        <div class="fg span2"><label for="f-rink">Location</label><input type="text" id="f-rink" placeholder="Optional, e.g. North"><span class="hint" id="loc-hint"></span></div>
+        <div class="fg"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="DU, DM…"></div>
+        <div class="fg span3"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add a team"></div>
 
         <div class="form-section"><span class="num">2</span>Final score</div>
         <div class="fg"><label for="f-gf">Goals for</label><div class="step"><input type="number" id="f-gf" min="0" inputmode="numeric" placeholder="—"></div></div>
@@ -389,16 +406,15 @@ footer b{color:var(--gold)}
   <div class="grid2">
     <div>
       <div class="card">
-        <div class="card-hdr"><span class="title">Rinks</span><span class="sub">Period length sets minutes played on new games</span></div>
-        <form id="rinks-form" novalidate>
-          <div class="tbl-wrap"><table class="rinks" id="rinks-table"></table></div>
+        <div class="card-hdr"><span class="title">Rinks</span><span class="sub">Locations sit under their rink or organization · changes save automatically</span></div>
+        <div id="rinks-form">
+          <div id="rinks-list"></div>
           <div class="toolbar" style="border-top:1px solid var(--line2)">
-            <div class="fg grow"><label for="new-rink">Add a rink</label><input type="text" id="new-rink" placeholder="Rink name"></div>
+            <div class="fg grow"><label for="new-rink">Add a rink or organization</label><input type="text" id="new-rink" placeholder="Name"></div>
             <div class="fg" style="max-width:150px"><label for="new-rink-len">Period length</label><div class="step"><input type="number" id="new-rink-len" min="1" max="60" placeholder="min"></div></div>
             <button class="btn btn-ghost btn-sm" type="button" id="add-rink">Add</button>
-            <button class="btn btn-primary btn-sm" type="submit" style="margin-left:auto">Save rinks</button>
           </div>
-        </form>
+        </div>
       </div>
       <div class="card">
         <div class="card-hdr"><span class="title">Export</span><span class="sub">Your full game history</span></div>
@@ -438,7 +454,7 @@ footer b{color:var(--gold)}
 
 <script>
 'use strict';
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 const PERIODS = 3;
 
 // ── Small helpers ────────────────────────────────────────────────────────────
@@ -496,7 +512,7 @@ async function reload() {
   syncState('busy', 'loading…');
   try {
     [games, settings] = await Promise.all([http('GET', '/api/games'), http('GET', '/api/settings')]);
-    settings.rinks = settings.rinks || {};
+    settings.rinks = normRinks(settings.rinks);
     syncState('ok', `✓ synced · ${games.length} games`);
   } catch (e) {
     syncState('err', '✗ can’t reach server');
@@ -563,11 +579,25 @@ const seasonsSorted = () => [...new Set(games.map(g => g.season).filter(Boolean)
 const effDate = g => g.date || seasonStart(g.season);
 const chrono = (a, b) => effDate(a).localeCompare(effDate(b));
 const uniq = (key) => [...new Set(games.map(g => String(g[key] || '').trim()).filter(Boolean))];
-const rinkNames = () => [...new Set([...uniq('venue'), ...Object.keys(settings.rinks)])].sort((a, b) => a.localeCompare(b));
-function rinkLength(name) {
-  const k = Object.keys(settings.rinks).find(r => r.toLowerCase() === String(name || '').trim().toLowerCase());
-  return k ? settings.rinks[k] : null;
+// settings.rinks: { "City Ice": { period: 17, locations: ["North", …] }, … }
+function normRinks(r) {
+  const out = {};
+  for (const [k, v] of Object.entries(r || {})) out[k] = typeof v === 'number' ? { period: v, locations: [] } : { period: v?.period ?? null, locations: [...(v?.locations || [])] };
+  return out;
 }
+const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const byName = (a, b) => a.localeCompare(b);
+const rinkNames = () => [...new Set([...uniq('venue'), ...Object.keys(settings.rinks)])].sort(byName);
+const rinkKey = (name, rinks = settings.rinks) => Object.keys(rinks).find(r => same(r, name));
+function rinkLength(name) { const k = rinkKey(name); return k ? settings.rinks[k].period : null; }
+// Locations for one rink (or all of them): ones set in Rinks plus any used in games.
+function locationsFor(venue, rinks = settings.rinks) {
+  const set = new Set();
+  for (const [k, v] of Object.entries(rinks)) if (!venue || same(k, venue)) (v.locations || []).forEach(l => set.add(l));
+  for (const g of games) if (g.rink && (!venue || same(g.venue, venue))) set.add(g.rink);
+  return [...set].sort(byName);
+}
+const whereLabel = g => [g.rink, g.div].filter(Boolean).map(esc).join(' · ');
 
 // ── Dropdown menus ───────────────────────────────────────────────────────────
 // enhanceSelect: a styled menu that opens under the box, driven by a hidden <select>.
@@ -701,7 +731,7 @@ function combo(input, source, noun) {
     else if (e.key === 'Tab') closeDD();
   });
   input.addEventListener('blur', () => {
-    // Match the existing spelling, so "nytex" doesn't become a second rink.
+    // Match the existing spelling, so a lower-case retype doesn't create a second entry.
     const typed = input.value.trim(), hit = source().find(v => v.toLowerCase() === typed.toLowerCase());
     if (hit && hit !== input.value) { input.value = hit; picking = true; input.dispatchEvent(new Event('input', { bubbles: true })); picking = false; }
     else if (typed !== input.value) input.value = typed;
@@ -788,9 +818,16 @@ function seasonTableHTML() {
 
 function renderVenueTable() {
   const venues = [...new Set(games.map(g => g.venue || '—'))];
-  const rows = venues.map(v => ({ v, a: aggregate(games.filter(g => (g.venue || '—') === v)) }))
+  const rows = venues.map(v => ({ v, list: games.filter(g => (g.venue || '—') === v) }))
+    .map(x => ({ ...x, a: aggregate(x.list) }))
     .sort((x, y) => y.a.gp - x.a.gp)
-    .map(({ v, a }) => `<tr><td class="l">${esc(v)}</td>${statCells(a)}</tr>`).join('');
+    .map(({ v, list, a }) => {
+      const locs = [...new Set(list.map(g => g.rink).filter(Boolean))].sort(byName);
+      const subs = locs.map(l => `<tr class="sub-row"><td class="l">${esc(l)}</td>${statCells(aggregate(list.filter(g => g.rink === l)))}</tr>`);
+      const none = list.filter(g => !g.rink);
+      if (locs.length && none.length) subs.push(`<tr class="sub-row"><td class="l">No location set</td>${statCells(aggregate(none))}</tr>`);
+      return `<tr><td class="l"><b>${esc(v)}</b></td>${statCells(a)}</tr>${subs.join('')}`;
+    }).join('');
   $('venue-table').innerHTML = `<thead><tr><th class="l">Rink / event</th>${STAT_HEAD}</tr></thead><tbody>${rows}</tbody>`;
 }
 
@@ -838,7 +875,8 @@ function renderChart() {
   const x = i => L + i * (W - L - R) / (pts.length - 1);
   const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const ticks = []; for (let v = lo; v <= hi + 1e-9; v += (hi - lo) / 4) ticks.push(v);
-  const short = s => s.replace(/\b(Winter|Spring|Summer|Fall)\b/i, m => m.slice(0, 2)).replace(/\b(19|20)(\d{2})\b/, "'$2").replace(/^(Patriots|Warriors)\s/i, '');
+  // "Team Winter 2026" → "T Wi '26": season word and year kept, any other words cut to their initial.
+  const short = s => s.split(/\s+/).map(w => /^(winter|spring|summer|fall)$/i.test(w) ? w.slice(0, 2) : /^(19|20)\d{2}$/.test(w) ? "'" + w.slice(2) : w.charAt(0).toUpperCase()).join(' ').replace(/^((?:[A-Z] )+)/, m => m.replace(/ /g, '') + ' ');
   const every = Math.ceil(pts.length / 9);
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.a.svp).toFixed(1)}`).join('');
   const area = `${path}L${x(pts.length - 1).toFixed(1)},${H - B}L${x(0).toFixed(1)},${H - B}Z`;
@@ -880,10 +918,12 @@ const COLS = [
   ['svp', 'SV%', '', g => lineOf(g).svp ?? -1],
 ];
 function filteredGames() {
-  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fv = $('f-venue').value, fr = $('f-result').value;
+  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fr = $('f-result').value;
+  const [fk, fvenue, floc] = $('f-venue').value ? JSON.parse($('f-venue').value) : [];
   return games.filter(g =>
-    (!fs || g.season === fs) && (!fv || (g.venue || '') === fv) && (!fr || g.result === fr) &&
-    (!q || [g.opponent, g.season, g.notes, g.div, g.venue].some(v => String(v || '').toLowerCase().includes(q))));
+    (!fs || g.season === fs) && (!fr || g.result === fr) &&
+    (!fk || ((g.venue || '') === fvenue && (fk === 'v' || (g.rink || '') === floc))) &&
+    (!q || [g.opponent, g.season, g.notes, g.div, g.venue, g.rink].some(v => String(v || '').toLowerCase().includes(q))));
 }
 const resultCell = g => `${pill(g.result)}${g.ot ? `<span class="tag ot">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}`;
 const actionsCell = g => `<div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit" aria-label="Edit game">${ICON.edit}</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete" aria-label="Delete game">${ICON.del}</button></div>`;
@@ -900,7 +940,7 @@ function renderGames() {
     return `<tr class="${c ? '' : 'dim'}">
       <td class="l mono">${esc(g.date || '—')}</td>
       <td class="l">${esc(g.season)}</td>
-      <td class="l">${esc(g.venue)}${g.div ? ` <span class="sub-txt mono">${esc(g.div)}</span>` : ''}</td>
+      <td class="l">${esc(g.venue)}${whereLabel(g) ? ` <span class="sub-txt">${whereLabel(g)}</span>` : ''}</td>
       <td class="l">${esc(g.opponent)}</td>
       <td class="l">${resultCell(g)}</td>
       <td>${c ? x.sa : '<span class="tag ns">no shots</span>'}</td>
@@ -927,9 +967,9 @@ function renderSeasonDetail() {
       <div class="big"><div class="l">Record</div><div class="v">${record(a)}</div><div class="s">${a.gp} GP · ${a.so} SO${a.missing ? ` · ${a.missing} without shots` : ''}</div></div>
     </div>
     <div class="card" style="margin-top:12px"><div class="tbl-wrap"><table>
-      <thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Div</th><th class="l">Result</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th></th></tr></thead>
+      <thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Where</th><th class="l">Result</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th></th></tr></thead>
       <tbody>${list.map(g => { const x = lineOf(g), c = counts(g); return `<tr class="${c ? '' : 'dim'}">
-        <td class="l mono">${esc(g.date || '—')}</td><td class="l">${esc(g.opponent)}</td><td class="l sub-txt mono">${esc(g.div)}</td>
+        <td class="l mono">${esc(g.date || '—')}</td><td class="l">${esc(g.opponent)}</td><td class="l">${esc(g.rink || g.venue)}${g.div ? ` <span class="sub-txt">${esc(g.div)}</span>` : ''}</td>
         <td class="l">${resultCell(g)}</td>
         <td>${c ? x.sa : '<span class="tag ns">no shots</span>'}</td><td>${x.ga}${x.en ? `<span class="tag en">+${x.en} EN</span>` : ''}</td>
         <td>${c ? x.sv : ''}</td><td><b>${c ? fmtSvp(x.svp) : ''}</b></td>
@@ -953,10 +993,21 @@ function fillSelect(sel, items, allLabel) {
   sel.innerHTML = (allLabel ? `<option value="">${allLabel}</option>` : '') + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
   if (items.includes(cur) || (allLabel && cur === '')) sel.value = cur;
 }
+function fillVenueFilter() {
+  const sel = $('f-venue'), cur = sel.value;
+  const opts = ['<option value="">All rinks</option>'];
+  for (const v of uniq('venue').sort(byName)) {
+    opts.push(`<option value="${esc(JSON.stringify(['v', v]))}">${esc(v)}</option>`);
+    for (const l of [...new Set(games.filter(g => g.venue === v && g.rink).map(g => g.rink))].sort(byName))
+      opts.push(`<option value="${esc(JSON.stringify(['r', v, l]))}">${esc(v)} · ${esc(l)}</option>`);
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
+}
 function fillPickers() {
   const seasons = seasonsSorted();
   fillSelect($('f-season'), seasons.slice().reverse(), 'All seasons');
-  fillSelect($('f-venue'), uniq('venue').sort((a, b) => a.localeCompare(b)), 'All rinks');
+  fillVenueFilter();
   const det = $('f-detail'), had = det.value;
   fillSelect(det, seasons.slice().reverse());
   if (!seasons.includes(had) && seasons.length) det.value = seasons.at(-1);
@@ -970,7 +1021,7 @@ const setOT = v => { const r = document.querySelector(`input[name=ot][value="${v
 function readForm() {
   return {
     date: F('f-date').value, season: F('f-season-in').value.trim(), venue: F('f-venue-in').value.trim(),
-    div: F('f-div').value.trim(), opponent: F('f-opp').value.trim(),
+    rink: F('f-rink').value.trim(), div: F('f-div').value.trim(), opponent: F('f-opp').value.trim(),
     gf: intOrNull(F('f-gf').value), ga: int(F('f-ga').value), en: int(F('f-en').value), ot: otValue(),
     sa: int(F('f-sa').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
   };
@@ -1006,7 +1057,9 @@ function validate(f) {
   return { errs, warns, infos, result };
 }
 function renderRinkHint(f) {
-  const el = $('rink-hint');
+  const el = $('rink-hint'), loc = $('loc-hint');
+  const locs = locationsFor(f.venue);
+  loc.textContent = !f.venue ? '' : locs.length ? `${f.venue}: ${locs.join(', ')}` : `${f.venue} has no locations yet`;
   if (!f.venue) { el.textContent = ''; return; }
   const len = rinkLength(f.venue);
   el.innerHTML = len ? `${PERIODS} × ${len}-minute periods (${PERIODS * len} min)` : `No period length yet · <a href="#data">set it</a>`;
@@ -1043,7 +1096,7 @@ function startNewGame(clearSticky) {
   ['f-date', 'f-opp', 'f-gf', 'f-ga', 'f-en', 'f-sa', 'f-notes'].forEach(id => F(id).value = '');
   setOT(''); setSelect('f-res', 'auto');
   const last = clearSticky ? {} : store.get('gv-last', {});
-  F('f-season-in').value = last.season || ''; F('f-venue-in').value = last.venue || ''; F('f-div').value = last.div || '';
+  F('f-season-in').value = last.season || ''; F('f-venue-in').value = last.venue || ''; F('f-rink').value = last.rink || ''; F('f-div').value = last.div || '';
   renderPreview();
 }
 function startEdit(id) {
@@ -1054,7 +1107,7 @@ function startEdit(id) {
   $('edit-flag').classList.add('show');
   $('save-btn').textContent = 'Save changes';
   F('f-date').value = g.date || ''; F('f-season-in').value = g.season || ''; F('f-venue-in').value = g.venue || '';
-  F('f-div').value = g.div || ''; F('f-opp').value = g.opponent || '';
+  F('f-rink').value = g.rink || ''; F('f-div').value = g.div || ''; F('f-opp').value = g.opponent || '';
   F('f-gf').value = g.gf ?? ''; F('f-ga').value = g.ga ?? ''; F('f-en').value = g.en || '';
   setOT(g.ot); F('f-sa').value = g.sa ?? ''; F('f-notes').value = g.notes || '';
   // Keep the saved decision unless the score already gives the same answer.
@@ -1084,7 +1137,7 @@ async function saveForm(e) {
     } else {
       const saved = await api('POST', '/api/games', game);
       games.push(saved);
-      store.set('gv-last', { season: f.season, venue: f.venue, div: f.div });
+      store.set('gv-last', { season: f.season, venue: f.venue, rink: f.rink, div: f.div });
       toast(`Saved: vs ${saved.opponent}${counts(saved) ? '' : ' (no shots, not counted)'}`);
       refresh(); startNewGame(false); F('f-date').focus();
     }
@@ -1105,43 +1158,57 @@ async function deleteGame(id) {
 }
 
 // ── Rinks ────────────────────────────────────────────────────────────────────
-let rinkDraft = {};
+// Changes save as you make them.
 function renderRinks() {
-  rinkDraft = { ...settings.rinks };
-  drawRinks();
+  const used = n => games.filter(g => same(g.venue, n)).length;
+  const names = rinkNames();
+  $('rinks-list').innerHTML = names.length ? names.map(n => {
+    const info = settings.rinks[rinkKey(n)] || { period: null, locations: [] };
+    const locs = locationsFor(n);
+    const chips = locs.map(l => {
+      const cnt = games.filter(g => same(g.venue, n) && same(g.rink, l)).length;
+      return cnt
+        ? `<span class="chip" title="${cnt} game${cnt === 1 ? '' : 's'}">${esc(l)} <small>${cnt}</small></span>`
+        : `<span class="chip rm">${esc(l)}<button type="button" data-rm-loc="${esc(n)}" data-loc="${esc(l)}" aria-label="Remove ${esc(l)}">×</button></span>`;
+    }).join('');
+    return `<div class="rink-row">
+      <div class="rink-top"><div><b>${esc(n)}</b><span class="sub-txt">${used(n)} game${used(n) === 1 ? '' : 's'}</span></div>
+        <label class="rink-len">Period <input type="number" min="1" max="60" placeholder="—" value="${info.period ?? ''}" data-period="${esc(n)}" aria-label="Period length for ${esc(n)}"> min
+          <span>${info.period ? `· ${PERIODS * info.period}-minute games` : ''}</span></label></div>
+      <div class="rink-locs"><span class="lbl">Locations</span>${chips}
+        <span class="loc-add"><input type="text" placeholder="Add a location" data-addloc="${esc(n)}" aria-label="Add a location to ${esc(n)}"><button type="button" class="btn btn-ghost" data-addloc-btn="${esc(n)}">Add</button></span></div>
+    </div>`;
+  }).join('') : '<div class="empty">Rinks show up here once you add games, or add one below.</div>';
 }
-function drawRinks() {
-  const names = [...new Set([...uniq('venue'), ...Object.keys(rinkDraft)])].sort((a, b) => a.localeCompare(b));
-  const used = n => games.filter(g => (g.venue || '') === n).length;
-  $('rinks-table').innerHTML = names.length
-    ? `<thead><tr><th class="l">Rink / event</th><th class="l">Games</th><th>Period length</th><th>Game length</th></tr></thead><tbody>${names.map(n => {
-        const len = rinkDraft[n];
-        return `<tr><td class="l"><b>${esc(n)}</b></td><td class="l sub-txt">${used(n)}</td>
-          <td><input type="number" min="1" max="60" placeholder="—" value="${len ?? ''}" data-rink="${esc(n)}" aria-label="Period length for ${esc(n)}"></td>
-          <td class="len">${len ? `${PERIODS} × ${len} = ${PERIODS * len} min` : 'not set'}</td></tr>`; }).join('')}</tbody>`
-    : '<tbody><tr><td class="empty">Rinks show up here once you add games, or add one below.</td></tr></tbody>';
+async function saveRinkChange(mutate, msg) {
+  const next = normRinks(settings.rinks);
+  mutate(next);
+  for (const k of Object.keys(next)) { const keep = next[k]._keep; delete next[k]._keep; if (!keep && !next[k].period && !next[k].locations.length) delete next[k]; }
+  try { settings = await api('PUT', '/api/settings', { rinks: next }); settings.rinks = normRinks(settings.rinks); renderRinks(); toast(msg); }
+  catch (err) { toast('Not saved: ' + err.message, { err: true }); renderRinks(); }
 }
-function readRinkInputs() {
-  document.querySelectorAll('#rinks-table input[data-rink]').forEach(i => {
-    const v = intOrNull(i.value);
-    if (v && v >= 1 && v <= 60) rinkDraft[i.dataset.rink] = v; else delete rinkDraft[i.dataset.rink];
-  });
+const entry = (rinks, name) => rinks[rinkKey(name, rinks) || name] ??= { period: null, locations: [] };
+function setPeriod(name, value) {
+  const v = intOrNull(value);
+  if (value !== '' && (!v || v > 60)) { toast('Period length should be 1–60 minutes.', { err: true }); renderRinks(); return; }
+  saveRinkChange(r => { entry(r, name).period = v || null; }, v ? `${name}: ${v}-minute periods` : `${name}: period length cleared`);
+}
+function addLocation(name, loc) {
+  loc = loc.trim(); if (!loc) return;
+  const hit = locationsFor(null).find(l => same(l, loc)) || loc;   // reuse existing spelling
+  if (locationsFor(name).some(l => same(l, hit))) { toast(`${hit} is already under ${name}.`); return; }
+  saveRinkChange(r => { entry(r, name).locations.push(hit); }, `Added ${hit} to ${name}`);
+}
+function removeLocation(name, loc) {
+  saveRinkChange(r => { const e = entry(r, name); e.locations = e.locations.filter(l => !same(l, loc)); }, `Removed ${loc}`);
 }
 function addRink() {
-  readRinkInputs();
   const name = $('new-rink').value.trim(), len = intOrNull($('new-rink-len').value);
-  if (!name) { toast('Type a rink name first.', { err: true }); return; }
-  if (!len || len > 60) { toast('Period length should be 1–60 minutes.', { err: true }); return; }
-  const existing = Object.keys(rinkDraft).concat(uniq('venue')).find(r => r.toLowerCase() === name.toLowerCase());
-  rinkDraft[existing || name] = len;
+  if (!name) { toast('Type a name first.', { err: true }); return; }
+  if ($('new-rink-len').value !== '' && (!len || len > 60)) { toast('Period length should be 1–60 minutes.', { err: true }); return; }
+  const existing = rinkNames().find(r => same(r, name)) || name;
   $('new-rink').value = ''; $('new-rink-len').value = '';
-  drawRinks();
-}
-async function saveRinks(e) {
-  e.preventDefault();
-  readRinkInputs();
-  try { settings = await api('PUT', '/api/settings', { rinks: rinkDraft }); settings.rinks = settings.rinks || {}; drawRinks(); toast('Rinks saved'); }
-  catch (err) { toast('Rinks not saved: ' + err.message, { err: true }); }
+  saveRinkChange(r => { const e = entry(r, existing); if (len) e.period = len; if (!e.period && !e.locations.length) e.period = null, e._keep = true; }, `Added ${existing}`);
 }
 
 // ── Import / export ──────────────────────────────────────────────────────────
@@ -1153,7 +1220,7 @@ function normalizeGame(g) {
     ...g,
     id: g.id ? String(g.id) : undefined,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(g.date ?? '')) ? g.date : '',
-    season: String(g.season ?? '').trim(), venue: String(g.venue ?? '').trim(), div: String(g.div ?? g.division ?? '').trim(),
+    season: String(g.season ?? '').trim(), venue: String(g.venue ?? '').trim(), rink: String(g.rink ?? '').trim(), div: String(g.div ?? g.division ?? '').trim(),
     opponent: String(g.opponent ?? '').trim(),
     gf: intOrNull(g.gf ?? g.goals_for), sa: int(g.sa ?? g.shots_against), ga, en: Math.min(int(g.en), ga),
     result: RESULT_MAP[r] || '?', ot, mp: String(g.mp ?? '').trim(), notes: String(g.notes ?? '').trim(),
@@ -1188,9 +1255,9 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function exportCSV() {
-  const head = ['date', 'season', 'venue', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
+  const head = ['date', 'season', 'venue', 'location', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
   const rows = games.slice().sort(chrono).map(g => { const x = lineOf(g); return [
-    g.date, g.season, g.venue, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
+    g.date, g.season, g.venue, g.rink, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
     counts(g) ? x.sv : '', counts(g) ? x.svp.toFixed(3) : '', g.mp, counts(g) ? 'yes' : 'no', g.notes]; });
   const csv = [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
   download('games.csv', '\ufeff' + csv, 'text/csv');
@@ -1236,6 +1303,7 @@ function toast(msg, opts = {}) {
 document.querySelectorAll('select.dd-enhance').forEach(enhanceSelect);
 combo(F('f-season-in'), () => seasonsSorted().reverse(), 'season');
 combo(F('f-venue-in'), rinkNames, 'rink');
+combo(F('f-rink'), () => locationsFor(F('f-venue-in').value.trim()), 'location');
 combo(F('f-div'), () => uniq('div').sort((a, b) => a.localeCompare(b)), 'division');
 combo(F('f-opp'), () => uniq('opponent').sort((a, b) => a.localeCompare(b)), 'team');
 document.querySelectorAll('.step input').forEach(stepper);
@@ -1263,8 +1331,17 @@ $('game-form').addEventListener('change', renderPreview);
 $('game-form').addEventListener('submit', saveForm);
 $('clear-form').addEventListener('click', () => editingId ? startEdit(editingId) : startNewGame(true));
 $('cancel-edit').addEventListener('click', () => { editingId = null; location.hash = '#games'; });
-$('rinks-form').addEventListener('submit', saveRinks);
-$('rinks-form').addEventListener('input', e => { if (e.target.dataset.rink !== undefined) { readRinkInputs(); const td = e.target.closest('tr').querySelector('.len'); const len = rinkDraft[e.target.dataset.rink]; td.textContent = len ? `${PERIODS} × ${len} = ${PERIODS * len} min` : 'not set'; } });
+$('rinks-form').addEventListener('change', e => { if (e.target.dataset.period !== undefined) setPeriod(e.target.dataset.period, e.target.value.trim()); });
+$('rinks-form').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm-loc]'), add = e.target.closest('[data-addloc-btn]');
+  if (rm) removeLocation(rm.dataset.rmLoc, rm.dataset.loc);
+  else if (add) { const inp = add.previousElementSibling; addLocation(add.dataset.addlocBtn, inp.value); }
+});
+$('rinks-form').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.dataset.addloc !== undefined) { e.preventDefault(); addLocation(e.target.dataset.addloc, e.target.value); }
+  else if (e.target.dataset.period !== undefined) { e.preventDefault(); e.target.blur(); }
+});
 $('add-rink').addEventListener('click', addRink);
 $('new-rink').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addRink(); } });
 $('export-json').addEventListener('click', () => download('games.json', JSON.stringify(games, null, 2), 'application/json'));
