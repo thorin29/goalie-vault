@@ -8,6 +8,8 @@ A self-hosted stats tracker for hockey goalies. One small Docker container, your
 - Save-percentage-by-season chart, personal bests and your last five games
 - Game list with search, filters, sortable columns and a totals row for whatever you've filtered (handy for "how do I do against this team?")
 - Add and **edit** games, with a live preview of exactly what will be saved and checks that stop impossible entries
+- Pick-or-add menus for season, rink, division and opponent, so names stay consistent
+- Period length per rink, so new games record minutes played automatically
 - Rename or merge seasons in one step
 - Import and export (JSON and CSV)
 - Automatic backup before every change, with one-click restore
@@ -21,7 +23,7 @@ A self-hosted stats tracker for hockey goalies. One small Docker container, your
 | GA | Goals charged to the goalie: goals against **minus empty-net goals**. |
 | SA | Shots on the goalie. Empty-net shots aren't included. |
 | SV / SV% | SA − GA, and SV ÷ SA, shown hockey-style (`.912`). |
-| GAA | GA × 60 ÷ minutes played (NHL formula). Games with no minutes use the default game length. You can switch to "per game played" in Settings. |
+| GAA | GA ÷ games played. |
 | Shutout | A counted game with **no** goals against at all. An empty-net goal ends the shutout, as in the NHL. |
 | Record | W–L–OTL, plus ties when you have any. "No decision" games count toward GP and stats but not the record. |
 
@@ -51,7 +53,7 @@ Everything lives in the `/data` volume:
 
 ```
 /data/games.json      your games
-/data/settings.json   stat settings
+/data/settings.json   rink period lengths
 /data/backups/        the last 50 versions of games.json
 ```
 
@@ -78,7 +80,7 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
 }
 ```
 
-`ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`, or blank for a full game.
+`ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`; new games get 3 × the rink's period length. It's stored for reference and doesn't affect any stat.
 
 ## API
 
@@ -91,7 +93,7 @@ To bring in existing games, use **Data & settings → Import**, or drop a `games
 | PUT | `/api/games` | Replace the whole list (import, rename, delete all) |
 | GET | `/api/backups` | List backups |
 | POST | `/api/backups/{name}/restore` | Restore a backup (the current list is backed up first) |
-| GET / PUT | `/api/settings` | Stat settings |
+| GET / PUT | `/api/settings` | Rink period lengths, e.g. `{"rinks": {"Main Rink": 20}}` |
 | GET | `/api/health` | Status, version and game count |
 
 ## Releases

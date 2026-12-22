@@ -12,59 +12,66 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --ink:#0b1b2e; --ink2:#132a45; --ink3:#1d3a5c;
-  --gold:#e3a21a; --gold2:#ffcf5a;
-  --data:#2f5fd0;
+  --ink:#0b1b2e; --ink2:#12273f; --ink3:#1d3a5c;
+  --gold:#e3a21a; --gold2:#ffcf5a; --gold-bg:#fff6e0;
+  --data:#2f5fd0; --data-bg:#eef3fe;
   --text:#0b1b2e; --muted:#5b6f86; --faint:#8a9bb0;
-  --surface:#fff; --bg:#f3f6fa; --line:#dde5ee; --line2:#eef2f7;
-  --w:#17803d; --l:#b42318; --otl:#b54708; --nd:#5b6f86;
-  --radius:12px;
+  --surface:#fff; --bg:#f2f5f9; --line:#dfe6ee; --line2:#eef2f7; --ctl:#d3dce7;
+  --w:#17803d; --w-bg:#e4f4ea; --l:#b42318; --l-bg:#fde8e6; --otl:#9a4a06; --otl-bg:#fdf0dc; --nd-bg:#eef2f7;
+  --radius:14px; --r-ctl:10px;
+  --shadow:0 1px 2px rgba(11,27,46,.05),0 6px 20px rgba(11,27,46,.05);
+  --shadow-pop:0 4px 10px rgba(11,27,46,.08),0 18px 40px rgba(11,27,46,.16);
   --mono:'DM Mono',ui-monospace,monospace;
   --display:'Bebas Neue',Impact,sans-serif;
 }
 html{scroll-behavior:smooth}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.45}
-a{color:var(--data)}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--data);text-decoration:none}
+a:hover{text-decoration:underline}
 button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--data);outline-offset:2px}
 
 /* Header */
-header{background:var(--ink);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+header{background:linear-gradient(180deg,#0d2036,#0b1b2e);position:sticky;top:0;z-index:50;box-shadow:0 2px 14px rgba(0,0,0,.22)}
 .hdr{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
-.wordmark{font-family:var(--display);font-size:26px;letter-spacing:2px;color:var(--gold2);white-space:nowrap;display:flex;align-items:center;gap:8px;text-decoration:none}
+.wordmark{font-family:var(--display);font-size:26px;letter-spacing:2px;color:var(--gold2);white-space:nowrap;display:flex;align-items:center;gap:9px}
+.wordmark:hover{text-decoration:none}
+.wordmark img{width:30px;height:30px;border-radius:8px}
 .wordmark span{color:#fff}
 nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav a{color:rgba(255,255,255,.6);text-decoration:none;font-weight:600;font-size:12.5px;padding:8px 14px;border-radius:8px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;transition:background .15s,color .15s}
-nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
-nav a.active{color:var(--gold2);background:rgba(227,162,26,.14)}
+nav a{color:rgba(255,255,255,.62);font-weight:600;font-size:12.5px;padding:8px 14px;border-radius:9px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;transition:background .15s,color .15s}
+nav a:hover{color:#fff;background:rgba(255,255,255,.07);text-decoration:none}
+nav a.active{color:var(--ink);background:var(--gold2)}
 .sync{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;white-space:nowrap}
-.sync.ok{color:#7fd6a4;background:rgba(127,214,164,.1)}
+.sync.ok{color:#8fe0b2;background:rgba(127,214,164,.1)}
 .sync.busy{color:var(--gold2);background:rgba(227,162,26,.12)}
-.sync.err{color:#ff9b8f;background:rgba(255,155,143,.12)}
+.sync.err{color:#ffa79c;background:rgba(255,155,143,.13)}
 @media (max-width:760px){
   .hdr{gap:8px;padding:8px 14px}
   nav{order:3;flex-basis:100%}
   .sync{margin-left:auto}
   .wordmark{font-size:22px;letter-spacing:1.5px}
-  main{padding:16px 12px 32px}
-  .big .v{font-size:38px}
 }
 
 .banner{display:none;background:#fff4d6;color:#6b4a00;border-bottom:1px solid #f0d58a;padding:8px 20px;font-size:13px;text-align:center}
 .banner.show{display:block}
 
-main{max-width:1280px;margin:0 auto;padding:22px 20px 40px}
-.panel{display:none}.panel.active{display:block}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 40px}
+@media (max-width:760px){main{padding:16px 12px 32px}}
+.panel{display:none}.panel.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
 
 /* Headings & cards */
-.sh{font-family:var(--display);font-size:22px;letter-spacing:1.6px;color:var(--ink);margin:6px 0 12px;display:flex;align-items:center;gap:12px}
+.sh{font-family:var(--display);font-size:24px;letter-spacing:1.6px;color:var(--ink);margin:4px 0 14px;display:flex;align-items:center;gap:12px}
 .sh::after{content:'';flex:1;height:1px;background:var(--line)}
 .sh .aside{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0;color:var(--muted);order:2}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
-.card-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.card.ov{overflow:visible}
+.card-hdr{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
 .card-hdr .title{font-weight:700;font-size:14px}
 .card-hdr .sub{font-size:12px;color:var(--muted)}
-.card-body{padding:16px}
+.card-body{padding:18px}
 .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
 .grid2>*{min-width:0}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
@@ -73,101 +80,174 @@ main{max-width:1280px;margin:0 auto;padding:22px 20px 40px}
 .hero{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:12px;margin-bottom:8px}
 @media (max-width:900px){.hero{grid-template-columns:repeat(3,1fr)}.hero .minis{grid-column:1/-1}}
 @media (max-width:520px){.hero{grid-template-columns:1fr 1fr}.hero .big:nth-child(3){grid-column:1/-1}}
-.big{background:var(--ink);border-radius:var(--radius);padding:16px 18px;color:#fff;position:relative;overflow:hidden}
-.big::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;border:14px solid rgba(255,255,255,.04)}
+.big{background:linear-gradient(155deg,#132a45,#0b1b2e 70%);border-radius:var(--radius);padding:16px 18px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.big::after{content:'';position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;border:16px solid rgba(255,207,90,.06)}
 .big .l{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .big .v{font-family:var(--display);font-size:46px;line-height:1.05;color:var(--gold2);letter-spacing:1px;margin-top:2px}
-.big .s{font-size:12px;color:rgba(255,255,255,.55)}
+.big .s{font-size:12px;color:rgba(255,255,255,.58)}
+@media (max-width:760px){.big .v{font-size:38px}}
 .minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.mini .v{font-family:var(--display);font-size:26px;line-height:1;color:var(--ink);letter-spacing:.5px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.mini .v{font-family:var(--display);font-size:27px;line-height:1;color:var(--ink);letter-spacing:.5px}
 .mini .l{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .note{font-size:12px;color:var(--muted);margin:6px 2px 18px}
 
 /* Tables */
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:var(--line2);color:var(--muted);font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;padding:9px 10px;text-align:right;white-space:nowrap;position:sticky;top:0}
+th{background:#f6f8fb;color:var(--muted);font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th.l,td.l{text-align:left}
 th.sortable{cursor:pointer;user-select:none}
 th.sortable:hover{color:var(--ink)}
 th .arrow{color:var(--gold);margin-left:3px}
-td{padding:8px 10px;text-align:right;border-top:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+td{padding:9px 12px;text-align:right;border-top:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:first-child td{border-top:none}
 tbody tr:hover td{background:#f8fafd}
-tr.tot td{background:#eef3fb;font-weight:700;border-top:2px solid var(--ink3)}
+tr.tot td{background:var(--data-bg);font-weight:700;border-top:2px solid #c9d7f5}
 tr.dim td{color:var(--faint)}
 .mono{font-family:var(--mono);font-size:12px}
-.res{font-weight:700}
-.res.W{color:var(--w)}.res.L{color:var(--l)}.res.OTL{color:var(--otl)}.res.T,.res.ND,.res.\?{color:var(--nd)}
-.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:1px 6px;border-radius:10px;vertical-align:1px;margin-left:4px}
-.tag.so{background:#e3f4e8;color:var(--w)}
-.tag.en{background:#fdf0dc;color:#8a5300}
-.tag.ns{background:var(--line2);color:var(--muted)}
+.sub-txt{color:var(--faint);font-size:12px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 9px;border-radius:999px;font-weight:700;font-size:11.5px;letter-spacing:.3px}
+.pill.W{background:var(--w-bg);color:var(--w)}.pill.L{background:var(--l-bg);color:var(--l)}.pill.OTL{background:var(--otl-bg);color:var(--otl)}
+.pill.T,.pill.ND,.pill.\?{background:var(--nd-bg);color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:1px 7px;border-radius:10px;vertical-align:1px;margin-left:5px}
+.tag.so{background:var(--w-bg);color:var(--w)}
+.tag.en{background:var(--otl-bg);color:var(--otl)}
+.tag.ns{background:var(--line2);color:var(--muted);margin-left:0}
+.tag.ot{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
 .empty{text-align:center;padding:36px 16px;color:var(--muted)}
 .row-actions{display:flex;gap:2px;justify-content:flex-end}
-.icon-btn{background:none;border:none;color:var(--faint);cursor:pointer;font-size:14px;padding:4px 7px;border-radius:6px;line-height:1}
+.icon-btn{background:none;border:none;color:var(--faint);cursor:pointer;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .icon-btn:hover{color:var(--ink);background:var(--line2)}
-.icon-btn.danger:hover{color:var(--l);background:#fdecea}
+.icon-btn.danger:hover{color:var(--l);background:var(--l-bg)}
+.icon-btn svg{width:15px;height:15px}
 
-/* Forms */
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
-.fg{display:flex;flex-direction:column;gap:4px;min-width:0}
-.fg label{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
-.fg .hint{font-size:11.5px;color:var(--faint);line-height:1.3}
-input[type=text],input[type=date],input[type=number],input[type=search],select{font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0;width:100%}
-.filters .fg{width:auto}
-.filters input,.filters select{min-width:150px}
-input:focus,select:focus{outline:none;border-color:var(--data);box-shadow:0 0 0 3px rgba(47,95,208,.15)}
+/* Controls */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:14px 16px}
+.fg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fg label,.fg .lbl{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.fg .hint{font-size:11.5px;color:var(--faint);line-height:1.3;min-height:15px}
+.fg .hint a{color:var(--data)}
+.toolbar .fg{flex:1 1 170px;max-width:260px}
+.toolbar .fg.grow{flex:2 1 220px;max-width:none}
+.ctl,input[type=text],input[type=date],input[type=number],input[type=search]{height:40px;font-size:14px;padding:0 12px;border:1px solid var(--ctl);border-radius:var(--r-ctl);background:#fff;width:100%;min-width:0;transition:border-color .15s,box-shadow .15s}
+input:hover,.dd-btn:hover{border-color:#b9c6d6}
+input:focus,.dd.open .dd-btn,.dd-btn:focus{outline:none;border-color:var(--data);box-shadow:0 0 0 3px rgba(47,95,208,.14)}
 input.bad{border-color:var(--l);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
-.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 14px}
-.form-grid .span2{grid-column:span 2}
-.form-grid .span4{grid-column:1/-1}
-.form-section{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);grid-column:1/-1;padding-top:6px;border-top:1px dashed var(--line);margin-top:4px}
-.form-section:first-child{border-top:none;padding-top:0;margin-top:0}
-@media (max-width:760px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .span2{grid-column:1/-1}}
-.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{font-family:var(--display);letter-spacing:1px;font-size:16px;padding:9px 20px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background .15s}
-.btn-primary{background:var(--ink);color:#fff}.btn-primary:hover{background:var(--ink3)}
-.btn-primary:disabled{background:#9aa8b8;cursor:not-allowed}
-.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}.btn-ghost:hover{background:var(--line2)}
-.btn-danger{background:#fff;color:var(--l);border-color:#f3c3bd}.btn-danger:hover{background:#fdecea}
-.btn-sm{font-size:14px;padding:6px 14px}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=search]::-webkit-search-cancel-button{cursor:pointer}
+input::placeholder{color:#a3b1c2}
+input[type=date]{padding-right:8px}
 
-/* Live preview of the goalie line */
-.preview{background:var(--ink);color:#fff;border-radius:var(--radius);padding:16px 18px;position:sticky;top:84px}
-.preview h4{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:10px}
-.pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-bottom:12px}
-.pv-grid .v{font-family:var(--display);font-size:30px;line-height:1;color:var(--gold2)}
-.pv-grid .l{font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.5);text-transform:uppercase}
+/* Dropdown menu (selects and pick-or-add lists) */
+.dd{position:relative;width:100%}
+.dd select[hidden]{display:none}
+.dd-btn{height:40px;width:100%;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;border:1px solid var(--ctl);border-radius:var(--r-ctl);background:#fff;cursor:pointer;text-align:left;font-size:14px;transition:border-color .15s,box-shadow .15s}
+.dd-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn svg,.dd-chev svg{flex:none;color:var(--muted);transition:transform .18s}
+.dd.open .dd-btn svg,.dd.open .dd-chev svg{transform:rotate(180deg);color:var(--data)}
+.dd-combo input{padding-right:38px}
+.dd-chev{position:absolute;right:4px;top:4px;width:32px;height:32px;border:none;background:none;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dd-chev:hover{background:var(--line2)}
+.dd-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-pop);padding:5px;max-height:300px;overflow-y:auto;min-width:180px}
+.dd.open .dd-list{display:block;animation:pop .12s ease-out}
+.dd.up .dd-list{top:auto;bottom:calc(100% + 6px)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.dd.up.open .dd-list{animation-name:popup}
+@keyframes popup{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.dd-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.25}
+.dd-list li span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.dd-list li.active{background:var(--data-bg)}
+.dd-list li .ck{width:16px;height:16px;flex:none;color:var(--data);visibility:hidden}
+.dd-list li.sel{font-weight:600}
+.dd-list li.sel .ck{visibility:visible}
+.dd-list li.new{color:var(--ink);border-top:1px solid var(--line2);margin-top:3px;padding-top:9px;border-radius:0 0 8px 8px}
+.dd-list li.new.first{border-top:none;margin-top:0;border-radius:8px}
+.dd-list li .plus{flex:none;width:20px;height:20px;border-radius:6px;background:var(--gold-bg);color:#8a5300;display:flex;align-items:center;justify-content:center;font-weight:700}
+.dd-list li.none{color:var(--faint);cursor:default}
+.dd-list li.grp{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--faint);cursor:default;padding:8px 10px 4px}
+.dd-list mark{background:var(--gold-bg);color:inherit;border-radius:3px;padding:0 1px}
+
+/* Steppers & segmented buttons */
+.step{display:flex;align-items:stretch;height:40px;border:1px solid var(--ctl);border-radius:var(--r-ctl);background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.step:focus-within{border-color:var(--data);box-shadow:0 0 0 3px rgba(47,95,208,.14)}
+.step.bad{border-color:var(--l);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.step input{border:none!important;box-shadow:none!important;height:100%;text-align:center;border-radius:0;padding:0 4px;font-weight:600;font-variant-numeric:tabular-nums}
+.step button{flex:none;width:36px;border:none;background:#f6f8fb;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}
+.step button:hover{background:var(--line2);color:var(--ink)}
+.step button:active{background:var(--line)}
+.seg{display:flex;height:40px;border:1px solid var(--ctl);border-radius:var(--r-ctl);background:#f6f8fb;padding:3px;gap:3px}
+.seg label,.fg .seg label{flex:1;position:relative;display:flex;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:inherit}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 6px;transition:background .15s,color .15s}
+.seg span:hover{color:var(--ink)}
+.seg input:checked+span{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,27,46,.14)}
+.seg input:focus-visible+span{outline:2px solid var(--data);outline-offset:1px}
+
+/* Form layout */
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.form-grid .span2{grid-column:span 2}
+.form-grid .span3{grid-column:span 3}
+.form-grid .span4{grid-column:1/-1}
+.form-section{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);grid-column:1/-1;padding-top:14px;border-top:1px solid var(--line2);display:flex;align-items:center;gap:8px}
+.form-section:first-child{border-top:none;padding-top:0}
+.form-section .num{width:20px;height:20px;border-radius:6px;background:var(--ink);color:var(--gold2);display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+@media (max-width:760px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .span2,.form-grid .span3{grid-column:1/-1}}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{height:40px;display:inline-flex;align-items:center;gap:8px;font-family:var(--display);letter-spacing:1px;font-size:17px;padding:0 20px;border-radius:var(--r-ctl);border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--ink);color:#fff}.btn-primary:hover{background:var(--ink3)}
+.btn-primary:disabled{background:#a6b2c0;cursor:not-allowed}
+.btn-gold{background:var(--gold2);color:var(--ink)}.btn-gold:hover{background:#ffc53a}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--ctl)}.btn-ghost:hover{background:#f6f8fb;border-color:#b9c6d6}
+.btn-danger{background:#fff;color:var(--l);border-color:#f3c3bd}.btn-danger:hover{background:var(--l-bg)}
+.btn-sm{height:36px;font-size:15px;padding:0 14px}
+.btn svg{width:16px;height:16px}
+.file-pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-pick:focus-within{outline:2px solid var(--data);outline-offset:2px}
+
+/* Live preview */
+.preview{background:linear-gradient(160deg,#132a45,#0b1b2e 65%);color:#fff;border-radius:var(--radius);padding:18px 20px;position:sticky;top:84px;box-shadow:var(--shadow)}
+.preview h4{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:12px}
+.pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;margin-bottom:14px}
+.pv-grid .v{font-family:var(--display);font-size:32px;line-height:1;color:var(--gold2)}
+.pv-grid .l{font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.5);text-transform:uppercase;margin-top:2px}
 .msgs{display:flex;flex-direction:column;gap:6px}
-.msg{font-size:12.5px;padding:7px 10px;border-radius:8px;line-height:1.35}
-.msg.err{background:rgba(255,120,105,.16);color:#ffc2ba}
+.msg{font-size:12.5px;padding:8px 10px;border-radius:9px;line-height:1.35}
+.msg.err{background:rgba(255,120,105,.16);color:#ffc7bf}
 .msg.warn{background:rgba(255,207,90,.14);color:#ffe3a1}
-.msg.info{background:rgba(255,255,255,.07);color:rgba(255,255,255,.75)}
-.edit-flag{display:none;background:#fff4d6;border:1px solid #f0d58a;color:#6b4a00;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.msg.info{background:rgba(255,255,255,.07);color:rgba(255,255,255,.78)}
+.edit-flag{display:none;background:#fff4d6;border:1px solid #f0d58a;color:#6b4a00;border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:14px;font-size:13px}
 .edit-flag.show{display:flex;justify-content:space-between;align-items:center;gap:10px}
 
-/* Bests & recent */
+/* Lists */
 .list{list-style:none}
-.list li{display:flex;justify-content:space-between;gap:12px;padding:9px 16px;border-top:1px solid var(--line2)}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;border-top:1px solid var(--line2)}
 .list li:first-child{border-top:none}
 .list .k{color:var(--muted);font-size:12.5px}
 .list .val{font-weight:700;text-align:right}
 .list .val small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.list .who{display:flex;align-items:center;gap:10px;min-width:0}
+.list .who > div{min-width:0}
 
 /* Chart */
-.chart{position:relative;padding:8px 12px 4px}
+.chart{position:relative;padding:10px 14px 6px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
 .chart .axis text{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
 .chart .grid line{stroke:var(--line2)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .1s;z-index:5}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .1s;z-index:5;box-shadow:var(--shadow-pop)}
 .tip b{color:var(--gold2)}
 
+/* Rinks table in settings */
+.rinks td,.rinks th{vertical-align:middle}
+.rinks input[type=number]{width:90px;height:36px;text-align:center}
+.rinks .len{color:var(--muted);font-size:12.5px}
+
 /* Toast */
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 14px 10px 16px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 30px)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;box-shadow:var(--shadow-pop);display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 30px)}
 .toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
 .toast.err{background:#7a1d14}
-.toast button{background:none;border:1px solid rgba(255,255,255,.3);color:var(--gold2);border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700}
+.toast button{background:none;border:1px solid rgba(255,255,255,.3);color:var(--gold2);border-radius:7px;padding:4px 11px;cursor:pointer;font-weight:700}
 
 footer{text-align:center;padding:22px;font-family:var(--mono);font-size:11px;color:var(--faint)}
 footer b{color:var(--gold)}
@@ -176,7 +256,7 @@ footer b{color:var(--gold)}
 <body>
 <header>
   <div class="hdr">
-    <a class="wordmark" href="#dashboard">🥅 <span>Goalie</span>Vault</a>
+    <a class="wordmark" href="#dashboard"><img src="icon.png" alt=""><span>Goalie</span>Vault</a>
     <nav id="nav">
       <a href="#dashboard" data-panel="dashboard">Dashboard</a>
       <a href="#games" data-panel="games">Games</a>
@@ -229,15 +309,17 @@ footer b{color:var(--gold)}
 <!-- GAMES -->
 <section id="panel-games" class="panel">
   <div class="sh">Games <span class="aside" id="games-count"></span></div>
-  <div class="filters">
-    <div class="fg"><label for="q">Search</label><input type="search" id="q" placeholder="Opponent, season, notes…"></div>
-    <div class="fg"><label for="f-season">Season</label><select id="f-season"></select></div>
-    <div class="fg"><label for="f-venue">Rink / event</label><select id="f-venue"></select></div>
-    <div class="fg"><label for="f-result">Result</label><select id="f-result">
-      <option value="">All results</option><option value="W">Wins</option><option value="L">Losses</option>
-      <option value="OTL">OT/SO losses</option><option value="T">Ties</option><option value="ND">No decision</option>
-    </select></div>
-    <button class="btn btn-ghost btn-sm" id="clear-filters" type="button">Clear</button>
+  <div class="card ov">
+    <div class="toolbar">
+      <div class="fg grow"><label for="q">Search</label><input type="search" id="q" placeholder="Opponent, season, notes…"></div>
+      <div class="fg"><label for="f-season">Season</label><select id="f-season" class="dd-enhance"></select></div>
+      <div class="fg"><label for="f-venue">Rink / event</label><select id="f-venue" class="dd-enhance"></select></div>
+      <div class="fg"><label for="f-result">Result</label><select id="f-result" class="dd-enhance">
+        <option value="">All results</option><option value="W">Wins</option><option value="L">Losses</option>
+        <option value="OTL">OT/SO losses</option><option value="T">Ties</option><option value="ND">No decision</option>
+      </select></div>
+      <button class="btn btn-ghost btn-sm" id="clear-filters" type="button">Clear</button>
+    </div>
   </div>
   <div class="card">
     <div class="tbl-wrap"><table id="games-table"></table></div>
@@ -247,9 +329,11 @@ footer b{color:var(--gold)}
 <!-- SEASONS -->
 <section id="panel-seasons" class="panel">
   <div class="sh">Season detail</div>
-  <div class="filters">
-    <div class="fg"><label for="f-detail">Season</label><select id="f-detail"></select></div>
-    <button class="btn btn-ghost btn-sm" id="rename-season" type="button">Rename season</button>
+  <div class="card ov">
+    <div class="toolbar">
+      <div class="fg grow" style="max-width:420px"><label for="f-detail">Season</label><select id="f-detail" class="dd-enhance"></select></div>
+      <button class="btn btn-ghost btn-sm" id="rename-season" type="button">Rename season</button>
+    </div>
   </div>
   <div id="season-detail"></div>
 </section>
@@ -257,30 +341,34 @@ footer b{color:var(--gold)}
 <!-- ADD / EDIT -->
 <section id="panel-add" class="panel">
   <div class="sh" id="form-title">Add game</div>
-  <div class="edit-flag" id="edit-flag"><span>Editing a saved game. Changes replace the saved version.</span><button class="btn btn-ghost btn-sm" type="button" id="cancel-edit">Cancel edit</button></div>
+  <div class="edit-flag" id="edit-flag"><span>Editing a saved game. Saving replaces it.</span><button class="btn btn-ghost btn-sm" type="button" id="cancel-edit">Cancel edit</button></div>
   <div class="grid2">
-    <div class="card"><div class="card-body">
+    <div class="card ov"><div class="card-body">
       <form id="game-form" class="form-grid" autocomplete="off" novalidate>
-        <div class="form-section">Game</div>
+        <div class="form-section"><span class="num">1</span>Game</div>
         <div class="fg"><label for="f-date">Date</label><input type="date" id="f-date"></div>
-        <div class="fg span2"><label for="f-season-in">Season</label><input type="text" id="f-season-in" list="dl-season" placeholder="e.g. Patriots Winter 2027"></div>
-        <div class="fg"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="DU, DM…"></div>
-        <div class="fg span2"><label for="f-venue-in">Rink / event</label><input type="text" id="f-venue-in" list="dl-venue" placeholder="e.g. Nytex"></div>
-        <div class="fg span2"><label for="f-opp">Opponent</label><input type="text" id="f-opp" list="dl-opp" placeholder="Team name"></div>
+        <div class="fg span3"><label for="f-season-in">Season</label><input type="text" id="f-season-in" placeholder="Pick or type a new season"></div>
+        <div class="fg span2"><label for="f-venue-in">Rink / event</label><input type="text" id="f-venue-in" placeholder="Pick or add a rink"><span class="hint" id="rink-hint"></span></div>
+        <div class="fg span2"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="Pick or add a division"><span class="hint"></span></div>
+        <div class="fg span4"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add a team"></div>
 
-        <div class="form-section">Final score</div>
-        <div class="fg"><label for="f-gf">Goals for</label><input type="number" id="f-gf" min="0" inputmode="numeric" placeholder="—"></div>
-        <div class="fg"><label for="f-ga">Goals against</label><input type="number" id="f-ga" min="0" inputmode="numeric" placeholder="0"><span class="hint">Every goal on the scoreboard</span></div>
-        <div class="fg"><label for="f-en">…into an empty net</label><input type="number" id="f-en" min="0" inputmode="numeric" placeholder="0"><span class="hint">Not charged to you</span></div>
-        <div class="fg"><label for="f-ot">Decided in</label><select id="f-ot"><option value="">Regulation</option><option value="OT">Overtime</option><option value="SO">Shootout</option></select></div>
+        <div class="form-section"><span class="num">2</span>Final score</div>
+        <div class="fg"><label for="f-gf">Goals for</label><div class="step"><input type="number" id="f-gf" min="0" inputmode="numeric" placeholder="—"></div></div>
+        <div class="fg"><label for="f-ga">Goals against</label><div class="step"><input type="number" id="f-ga" min="0" inputmode="numeric" placeholder="0"></div><span class="hint">Every goal on the scoreboard</span></div>
+        <div class="fg span2"><span class="lbl">Decided in</span>
+          <div class="seg" role="radiogroup" aria-label="Decided in">
+            <label><input type="radio" name="ot" value="" checked><span>Regulation</span></label>
+            <label><input type="radio" name="ot" value="OT"><span>Overtime</span></label>
+            <label><input type="radio" name="ot" value="SO"><span>Shootout</span></label>
+          </div></div>
 
-        <div class="form-section">Your line</div>
-        <div class="fg"><label for="f-sa">Shots on you</label><input type="number" id="f-sa" min="0" inputmode="numeric" placeholder="0"><span class="hint">Leave out empty-net shots</span></div>
-        <div class="fg"><label for="f-min">Minutes played</label><input type="text" id="f-min" inputmode="numeric" placeholder=""><span class="hint" id="min-hint">Blank = full game</span></div>
-        <div class="fg span2"><label for="f-res">Decision</label><select id="f-res">
+        <div class="form-section"><span class="num">3</span>Your line</div>
+        <div class="fg"><label for="f-sa">Shots on you</label><div class="step"><input type="number" id="f-sa" min="0" inputmode="numeric" placeholder="0"></div><span class="hint">Leave out empty-net shots</span></div>
+        <div class="fg"><label for="f-en">Empty-net goals</label><div class="step"><input type="number" id="f-en" min="0" inputmode="numeric" placeholder="0"></div><span class="hint">Not charged to you</span></div>
+        <div class="fg span2"><label for="f-res">Decision</label><select id="f-res" class="dd-enhance">
           <option value="auto">Auto, from the score</option><option value="W">Win</option><option value="L">Loss</option>
           <option value="OTL">OT/SO loss</option><option value="T">Tie</option><option value="ND">No decision (split game)</option>
-        </select></div>
+        </select><span class="hint">Change only if the score doesn’t tell the story</span></div>
         <div class="fg span4"><label for="f-notes">Notes</label><input type="text" id="f-notes" placeholder="Optional"></div>
 
         <div class="actions span4" style="margin-top:4px">
@@ -288,7 +376,6 @@ footer b{color:var(--gold)}
           <button class="btn btn-ghost" type="button" id="clear-form">Clear</button>
         </div>
       </form>
-      <datalist id="dl-season"></datalist><datalist id="dl-venue"></datalist><datalist id="dl-opp"></datalist>
     </div></div>
     <div>
       <div class="preview" id="preview"></div>
@@ -302,18 +389,16 @@ footer b{color:var(--gold)}
   <div class="grid2">
     <div>
       <div class="card">
-        <div class="card-hdr"><span class="title">Stat settings</span></div>
-        <div class="card-body">
-          <form id="settings-form" class="form-grid" novalidate>
-            <div class="fg span2"><label for="s-basis">Goals-against average</label>
-              <select id="s-basis"><option value="per60">Per 60 minutes (standard)</option><option value="pergame">Per game played</option></select>
-              <span class="hint">Per 60 is the NHL formula: goals × 60 ÷ minutes. It evens out leagues with different game lengths.</span></div>
-            <div class="fg span2"><label for="s-min">Default game length (minutes)</label>
-              <input type="number" id="s-min" min="1" max="200">
-              <span class="hint">Used for any game with no minutes recorded.</span></div>
-            <div class="actions span4"><button class="btn btn-primary btn-sm" type="submit">Save settings</button></div>
-          </form>
-        </div>
+        <div class="card-hdr"><span class="title">Rinks</span><span class="sub">Period length sets minutes played on new games</span></div>
+        <form id="rinks-form" novalidate>
+          <div class="tbl-wrap"><table class="rinks" id="rinks-table"></table></div>
+          <div class="toolbar" style="border-top:1px solid var(--line2)">
+            <div class="fg grow"><label for="new-rink">Add a rink</label><input type="text" id="new-rink" placeholder="Rink name"></div>
+            <div class="fg" style="max-width:150px"><label for="new-rink-len">Period length</label><div class="step"><input type="number" id="new-rink-len" min="1" max="60" placeholder="min"></div></div>
+            <button class="btn btn-ghost btn-sm" type="button" id="add-rink">Add</button>
+            <button class="btn btn-primary btn-sm" type="submit" style="margin-left:auto">Save rinks</button>
+          </div>
+        </form>
       </div>
       <div class="card">
         <div class="card-hdr"><span class="title">Export</span><span class="sub">Your full game history</span></div>
@@ -325,7 +410,7 @@ footer b{color:var(--gold)}
       <div class="card">
         <div class="card-hdr"><span class="title">Import JSON</span><span class="sub">Merges, skipping games you already have</span></div>
         <div class="card-body">
-          <div class="actions"><input type="file" id="import-file" accept=".json,application/json"><button class="btn btn-primary btn-sm" type="button" id="import-btn">Import</button></div>
+          <div class="actions"><label class="btn btn-ghost btn-sm file-pick"><input type="file" id="import-file" accept=".json,application/json">Choose file</label><span class="sub-txt" id="file-name">No file chosen</span><button class="btn btn-primary btn-sm" type="button" id="import-btn" style="margin-left:auto">Import</button></div>
           <p class="note" style="margin:10px 0 0">A game counts as a duplicate when date, season, opponent, shots and goals against all match.</p>
           <p class="note" id="import-report" style="margin:6px 0 0"></p>
         </div>
@@ -334,7 +419,7 @@ footer b{color:var(--gold)}
     <div>
       <div class="card">
         <div class="card-hdr"><span class="title">Backups</span><span class="sub">A copy is saved before every change</span></div>
-        <div class="tbl-wrap" style="max-height:340px;overflow:auto"><table id="backups-table"></table></div>
+        <div class="tbl-wrap" style="max-height:360px;overflow:auto"><table id="backups-table"></table></div>
       </div>
       <div class="card">
         <div class="card-hdr"><span class="title">Danger zone</span></div>
@@ -353,7 +438,8 @@ footer b{color:var(--gold)}
 
 <script>
 'use strict';
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
+const PERIODS = 3;
 
 // ── Small helpers ────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -366,14 +452,19 @@ const store = {
 };
 const fmtSvp = v => v == null ? '—' : (v >= 1 ? '1.000' : v.toFixed(3).replace(/^0/, ''));
 const fmtGaa = v => v == null ? '—' : v.toFixed(2);
-const fmtDate = d => d || '—';
-const fmtMin = m => m == null ? '' : `${Math.floor(m)}:${String(Math.round((m - Math.floor(m)) * 60)).padStart(2, '0')}`;
-const OT_LABEL = { OT: 'OT', SO: 'shootout' };
 const RESULT_LABEL = { W:'W', L:'L', OTL:'OTL', T:'T', ND:'ND', '?':'—' };
+const OT_LABEL = { OT: 'OT', SO: 'shootout' };
+const pill = r => `<span class="pill ${esc(r)}">${RESULT_LABEL[r] ?? '—'}</span>`;
+const ICON = {
+  edit: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 3.6a1.8 1.8 0 0 1 2.6 2.6L7.5 14.9l-3.4.8.8-3.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  del: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2m-6 0 .7 10h6.6L14 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chev: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  check: '<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
 
 // ── State ────────────────────────────────────────────────────────────────────
 let games = [];
-let settings = { gaa_basis: 'per60', default_minutes: 60 };
+let settings = { rinks: {} };
 let editingId = null;
 let formIsEdit = false;
 let sort = { key: 'date', dir: -1 };
@@ -394,7 +485,7 @@ async function http(method, url, body) {
 function api(method, url, body) {
   const run = async () => {
     syncState('busy', 'saving…');
-    try { const d = await http(method, url, body); syncState('ok', `✓ saved · ${games.length} games`); return d; }
+    try { const d = await http(method, url, body); syncState('ok', '✓ saved'); return d; }
     catch (e) { syncState('err', '✗ not saved'); throw e; }
   };
   const p = queue.then(run, run);
@@ -405,6 +496,7 @@ async function reload() {
   syncState('busy', 'loading…');
   try {
     [games, settings] = await Promise.all([http('GET', '/api/games'), http('GET', '/api/settings')]);
+    settings.rinks = settings.rinks || {};
     syncState('ok', `✓ synced · ${games.length} games`);
   } catch (e) {
     syncState('err', '✗ can’t reach server');
@@ -426,24 +518,23 @@ function minutesOf(g) {
 function lineOf(g) {
   const sa = int(g.sa), ga = int(g.ga), en = Math.min(int(g.en), ga);
   const gga = ga - en;
-  return { sa, ga: gga, totalGA: ga, en, sv: Math.max(sa - gga, 0), svp: sa > 0 ? Math.max(sa - gga, 0) / sa : null, min: minutesOf(g) };
+  return { sa, ga: gga, totalGA: ga, en, sv: Math.max(sa - gga, 0), svp: sa > 0 ? Math.max(sa - gga, 0) / sa : null };
 }
 const counts = g => int(g.sa) > 0;               // no shot data → left out of stats
 const isShutout = g => counts(g) && int(g.ga) === 0 && g.result !== 'ND';
 
 function aggregate(list) {
   const vg = list.filter(counts);
-  const a = { gp: vg.length, w: 0, l: 0, otl: 0, t: 0, nd: 0, sa: 0, ga: 0, en: 0, sv: 0, so: 0, min: 0, missing: list.length - vg.length };
+  const a = { gp: vg.length, w: 0, l: 0, otl: 0, t: 0, nd: 0, sa: 0, ga: 0, en: 0, sv: 0, so: 0, missing: list.length - vg.length };
   for (const g of vg) {
     const x = lineOf(g);
     a.sa += x.sa; a.ga += x.ga; a.en += x.en; a.sv += x.sv;
-    a.min += x.min ?? settings.default_minutes;
     if (g.result === 'W') a.w++; else if (g.result === 'L') a.l++; else if (g.result === 'OTL') a.otl++;
     else if (g.result === 'T') a.t++; else if (g.result === 'ND') a.nd++;
     if (isShutout(g)) a.so++;
   }
   a.svp = a.sa > 0 ? a.sv / a.sa : null;
-  a.gaa = a.gp === 0 ? null : settings.gaa_basis === 'pergame' ? a.ga / a.gp : (a.min > 0 ? a.ga * 60 / a.min : null);
+  a.gaa = a.gp ? a.ga / a.gp : null;               // goals against per game played
   const dec = a.w + a.l + a.otl + a.t;
   a.winPct = dec ? (a.w + a.t / 2) / dec : null;
   return a;
@@ -468,17 +559,175 @@ function seasonStart(name) {
   const w = Object.keys(SEASON_MONTH).find(k => String(name).toLowerCase().includes(k));
   return y ? `${y}-${w ? SEASON_MONTH[w] : '12'}-00` : '9999';
 }
-const seasonsSorted = () => [...new Set(games.map(g => g.season))].sort((a, b) => seasonStart(a).localeCompare(seasonStart(b)) || a.localeCompare(b));
+const seasonsSorted = () => [...new Set(games.map(g => g.season).filter(Boolean))].sort((a, b) => seasonStart(a).localeCompare(seasonStart(b)) || a.localeCompare(b));
 const effDate = g => g.date || seasonStart(g.season);
 const chrono = (a, b) => effDate(a).localeCompare(effDate(b));
+const uniq = (key) => [...new Set(games.map(g => String(g[key] || '').trim()).filter(Boolean))];
+const rinkNames = () => [...new Set([...uniq('venue'), ...Object.keys(settings.rinks)])].sort((a, b) => a.localeCompare(b));
+function rinkLength(name) {
+  const k = Object.keys(settings.rinks).find(r => r.toLowerCase() === String(name || '').trim().toLowerCase());
+  return k ? settings.rinks[k] : null;
+}
+
+// ── Dropdown menus ───────────────────────────────────────────────────────────
+// enhanceSelect: a styled menu that opens under the box, driven by a hidden <select>.
+// combo: a text box with a menu of existing values plus "Add …" for new ones.
+let openDD = null;
+const enhanced = [];
+function closeDD() {
+  if (!openDD) return;
+  openDD.wrap.classList.remove('open', 'up');
+  openDD.trigger.setAttribute('aria-expanded', 'false');
+  openDD = null;
+}
+document.addEventListener('mousedown', e => { if (openDD && !openDD.wrap.contains(e.target)) closeDD(); });
+window.addEventListener('resize', closeDD);
+function placeDD(dd) {
+  const r = dd.wrap.getBoundingClientRect(), h = Math.min(dd.list.scrollHeight, 300) + 10;
+  dd.wrap.classList.toggle('up', r.bottom + h > innerHeight && r.top > h + 70);
+}
+function renderList(dd, items, active) {
+  dd.items = items; dd.active = active;
+  const firstNew = items.findIndex(i => i.isNew);
+  dd.list.innerHTML = items.length
+    ? items.map((it, i) => `<li role="option" data-i="${i}" class="${i === active ? 'active' : ''}${it.selected ? ' sel' : ''}${it.isNew ? ' new' + (firstNew === 0 ? ' first' : '') : ''}" aria-selected="${!!it.selected}">${it.html}</li>`).join('')
+    : '<li class="none">Nothing yet. Type to add one.</li>';
+  dd.list.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
+}
+function moveActive(dd, d) {
+  if (!dd.items.length) return;
+  dd.active = dd.active < 0 ? (d > 0 ? 0 : dd.items.length - 1) : (dd.active + d + dd.items.length) % dd.items.length;
+  [...dd.list.children].forEach((li, i) => li.classList.toggle('active', i === dd.active));
+  dd.list.children[dd.active]?.scrollIntoView({ block: 'nearest' });
+}
+function wireList(dd) {
+  dd.list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the box
+  dd.list.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) dd.pick(dd.items[+li.dataset.i]); });
+  dd.list.addEventListener('mousemove', e => {
+    const li = e.target.closest('li[data-i]'); if (!li || +li.dataset.i === dd.active) return;
+    dd.active = +li.dataset.i; [...dd.list.children].forEach((x, i) => x.classList.toggle('active', i === dd.active));
+  });
+}
+function wrapIn(el, cls) { const w = document.createElement('div'); w.className = cls; el.before(w); w.append(el); return w; }
+
+function enhanceSelect(sel) {
+  const wrap = wrapIn(sel, 'dd dd-select');
+  sel.hidden = true; sel.tabIndex = -1;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'dd-btn'; btn.id = sel.id + '-dd';
+  btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = `<span class="dd-label"></span>${ICON.chev}`;
+  const list = document.createElement('ul'); list.className = 'dd-list'; list.setAttribute('role', 'listbox');
+  wrap.append(btn, list);
+  document.querySelectorAll(`label[for="${sel.id}"]`).forEach(l => l.htmlFor = btn.id);
+  const dd = { wrap, trigger: btn, list, items: [], active: -1 };
+  dd.sync = () => { btn.querySelector('.dd-label').textContent = sel.selectedOptions[0]?.text ?? ''; };
+  const open = () => {
+    closeDD();
+    const items = [...sel.options].map(o => ({ value: o.value, text: o.text, selected: o.value === sel.value, html: `<span>${esc(o.text)}</span>${ICON.check}` }));
+    wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); openDD = dd;
+    renderList(dd, items, Math.max(0, items.findIndex(i => i.selected)));
+    placeDD(dd);
+  };
+  dd.pick = it => {
+    closeDD(); btn.focus();
+    if (sel.value === it.value) return;
+    sel.value = it.value; dd.sync();
+    sel.dispatchEvent(new Event('input', { bubbles: true }));
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  btn.addEventListener('click', () => openDD === dd ? closeDD() : open());
+  btn.addEventListener('keydown', e => {
+    if (openDD !== dd) { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); open(); } return; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(dd, 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(dd, -1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (dd.items[dd.active]) dd.pick(dd.items[dd.active]); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeDD(); }
+    else if (e.key === 'Tab') closeDD();
+    else if (e.key.length === 1) {
+      const k = e.key.toLowerCase(), start = dd.active + 1;
+      const order = [...dd.items.slice(start), ...dd.items.slice(0, start)];
+      const hit = order.find(it => it.text.toLowerCase().startsWith(k));
+      if (hit) { dd.active = dd.items.indexOf(hit); moveActive(dd, 0); }
+    }
+  });
+  wireList(dd);
+  new MutationObserver(dd.sync).observe(sel, { childList: true });
+  dd.sync(); enhanced.push(dd);
+}
+const syncSelects = () => enhanced.forEach(d => d.sync && d.sync());
+function setSelect(id, v) { $(id).value = v; syncSelects(); }
+
+function mark(text, q) {
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q);
+  return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+}
+function combo(input, source, noun) {
+  const wrap = wrapIn(input, 'dd dd-combo');
+  const chev = document.createElement('button');
+  chev.type = 'button'; chev.className = 'dd-chev'; chev.tabIndex = -1; chev.setAttribute('aria-label', 'Show ' + noun + 's'); chev.innerHTML = ICON.chev;
+  const list = document.createElement('ul'); list.className = 'dd-list'; list.setAttribute('role', 'listbox');
+  wrap.append(chev, list);
+  input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', 'false');
+  const dd = { wrap, trigger: input, list, items: [], active: -1 };
+  let picking = false;
+  const build = filter => {
+    const all = source(), typed = input.value.trim(), q = filter ? typed.toLowerCase() : '';
+    const items = all.filter(v => !q || v.toLowerCase().includes(q))
+      .map(v => ({ value: v, selected: v.toLowerCase() === typed.toLowerCase(), html: `<span>${mark(v, q)}</span>${ICON.check}` }));
+    if (typed && !all.some(v => v.toLowerCase() === typed.toLowerCase()))
+      items.push({ value: typed, isNew: true, html: `<span class="plus">+</span><span>Add new ${noun}: <b>${esc(typed)}</b></span>` });
+    return items;
+  };
+  const open = filter => {
+    if (openDD && openDD !== dd) closeDD();
+    const items = build(filter);
+    wrap.classList.add('open'); input.setAttribute('aria-expanded', 'true'); openDD = dd;
+    renderList(dd, items, filter ? (items.length ? 0 : -1) : items.findIndex(i => i.selected));
+    placeDD(dd);
+  };
+  dd.pick = it => {
+    input.value = it.value; closeDD();
+    picking = true; input.dispatchEvent(new Event('input', { bubbles: true })); picking = false;
+  };
+  input.addEventListener('focus', () => { if (openDD !== dd) open(false); });
+  input.addEventListener('click', () => { if (openDD !== dd) open(false); });
+  input.addEventListener('input', () => { if (!picking) open(true); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (openDD !== dd) open(false); else moveActive(dd, e.key === 'ArrowDown' ? 1 : -1); }
+    else if (e.key === 'Enter' && openDD === dd) { e.preventDefault(); if (dd.active >= 0) dd.pick(dd.items[dd.active]); else closeDD(); }
+    else if (e.key === 'Escape' && openDD === dd) { e.preventDefault(); closeDD(); }
+    else if (e.key === 'Tab') closeDD();
+  });
+  input.addEventListener('blur', () => {
+    // Match the existing spelling, so "nytex" doesn't become a second rink.
+    const typed = input.value.trim(), hit = source().find(v => v.toLowerCase() === typed.toLowerCase());
+    if (hit && hit !== input.value) { input.value = hit; picking = true; input.dispatchEvent(new Event('input', { bubbles: true })); picking = false; }
+    else if (typed !== input.value) input.value = typed;
+    setTimeout(() => { if (openDD === dd && !wrap.contains(document.activeElement)) closeDD(); }, 0);
+  });
+  chev.addEventListener('mousedown', e => e.preventDefault());
+  chev.addEventListener('click', () => { if (openDD === dd) closeDD(); else { input.focus(); open(false); } });
+  wireList(dd);
+}
+function stepper(input) {
+  const box = input.parentElement;
+  const mk = (d, label) => { const b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.textContent = d < 0 ? '−' : '+'; b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => { const max = input.max ? +input.max : Infinity; input.value = Math.min(max, Math.max(0, int(input.value) + d)); input.dispatchEvent(new Event('input', { bubbles: true })); });
+    return b; };
+  box.prepend(mk(-1, 'Decrease')); box.append(mk(1, 'Increase'));
+}
 
 // ── Routing ──────────────────────────────────────────────────────────────────
 const PANELS = ['dashboard', 'games', 'seasons', 'add', 'data'];
+const currentPanel = () => { const p = (location.hash.slice(1) || 'dashboard').split('?')[0]; return PANELS.includes(p) ? p : 'dashboard'; };
 function route() {
-  const p = (location.hash.slice(1) || 'dashboard').split('?')[0];
-  const panel = PANELS.includes(p) ? p : 'dashboard';
+  const panel = currentPanel();
+  closeDD();
   document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + panel));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.panel === panel));
+  document.querySelector('#nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (panel === 'add' && !editingId && formIsEdit) startNewGame(false);
   if (panel === 'data') renderBackups();
   renderPanel(panel);
@@ -488,13 +737,13 @@ function renderPanel(p) {
   else if (p === 'games') renderGames();
   else if (p === 'seasons') renderSeasonDetail();
   else if (p === 'add') renderPreview();
-  else if (p === 'data') renderSettings();
+  else if (p === 'data') renderRinks();
 }
 function refresh() {
   buildSeasonStarts();
-  if (!$('sync').classList.contains('err') && !$('sync').classList.contains('busy')) syncState('ok', `✓ saved · ${games.length} games`);
   fillPickers();
-  renderPanel((location.hash.slice(1) || 'dashboard').split('?')[0]);
+  if (!$('sync').classList.contains('err') && !$('sync').classList.contains('busy')) syncState('ok', `✓ saved · ${games.length} games`);
+  renderPanel(currentPanel());
 }
 
 // ── Dashboard ────────────────────────────────────────────────────────────────
@@ -510,7 +759,7 @@ function renderDashboard() {
   }
   $('hero').innerHTML = `
     <div class="big"><div class="l">Save %</div><div class="v">${fmtSvp(a.svp)}</div><div class="s">${a.sv.toLocaleString()} saves on ${a.sa.toLocaleString()} shots</div></div>
-    <div class="big"><div class="l">GAA</div><div class="v">${fmtGaa(a.gaa)}</div><div class="s">${settings.gaa_basis === 'pergame' ? 'per game' : 'per 60 minutes'}</div></div>
+    <div class="big"><div class="l">GAA</div><div class="v">${fmtGaa(a.gaa)}</div><div class="s">goals against per game</div></div>
     <div class="big"><div class="l">Record</div><div class="v">${record(a)}</div><div class="s">W–L–OTL${a.t ? '–T' : ''}${a.winPct != null ? ' · ' + Math.round(a.winPct * 100) + '% wins' : ''}</div></div>
     <div class="minis">
       ${[['GP', a.gp], ['Shots', a.sa.toLocaleString()], ['Saves', a.sv.toLocaleString()], ['Goals against', a.ga], ['Shutouts', a.so], ['Empty-net GA', a.en]]
@@ -520,11 +769,7 @@ function renderDashboard() {
   if (a.missing) bits.push(`${a.missing} game${a.missing > 1 ? 's' : ''} with no shot data ${a.missing > 1 ? 'aren’t' : 'isn’t'} counted`);
   if (a.en) bits.push(`${a.en} empty-net goal${a.en > 1 ? 's' : ''} not charged to you`);
   $('hero-note').textContent = bits.join(' · ');
-
-  renderChart();
-  renderVenueTable();
-  renderBests();
-  renderRecent();
+  renderChart(); renderVenueTable(); renderBests(); renderRecent();
   $('season-table').innerHTML = seasonTableHTML();
 }
 
@@ -556,8 +801,7 @@ function renderBests() {
   const label = g => `vs ${esc(g.opponent)}<small>${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</small>`;
   const ms = top(vg, g => lineOf(g).sv);
   if (ms) items.push(['Most saves in a game', `${lineOf(ms).sv} saves ${label(ms)}`]);
-  const big = vg.filter(g => int(g.sa) >= 20);
-  const bs = top(big, g => lineOf(g).svp + int(g.sa) / 1e6);
+  const bs = top(vg.filter(g => int(g.sa) >= 20), g => lineOf(g).svp + int(g.sa) / 1e6);
   if (bs) items.push(['Best save % (20+ shots)', `${fmtSvp(lineOf(bs).svp)} ${label(bs)}`]);
   const so = vg.filter(isShutout).sort(chrono);
   items.push(['Shutouts', so.length ? `${so.length}<small>last: vs ${esc(so.at(-1).opponent)}${so.at(-1).date ? ', ' + esc(so.at(-1).date) : ''}</small>` : '0']);
@@ -576,7 +820,7 @@ function renderRecent() {
   const last = games.slice().sort((a, b) => chrono(b, a)).slice(0, 5);
   $('recent').innerHTML = last.map(g => {
     const x = lineOf(g);
-    return `<li><span><span class="res ${esc(g.result)}">${RESULT_LABEL[g.result] ?? '—'}</span> vs ${esc(g.opponent)}<br><span class="k">${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</span></span>
+    return `<li><span class="who">${pill(g.result)}<div>vs ${esc(g.opponent)}<br><span class="k">${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</span></div></span>
       <span class="val">${counts(g) ? `${x.sv}/${x.sa}<small>${fmtSvp(x.svp)}</small>` : '<span class="tag ns">no shots</span>'}</span></li>`;
   }).join('');
 }
@@ -591,17 +835,20 @@ function renderChart() {
   const vals = pts.map(p => p.a.svp);
   let lo = Math.floor((Math.min(...vals, career) - 0.01) * 50) / 50, hi = Math.ceil((Math.max(...vals, career) + 0.005) * 50) / 50;
   lo = Math.max(0, lo); hi = Math.min(1, Math.max(hi, lo + 0.04));
-  const x = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1));
+  const x = i => L + i * (W - L - R) / (pts.length - 1);
   const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const ticks = []; for (let v = lo; v <= hi + 1e-9; v += (hi - lo) / 4) ticks.push(v);
   const short = s => s.replace(/\b(Winter|Spring|Summer|Fall)\b/i, m => m.slice(0, 2)).replace(/\b(19|20)(\d{2})\b/, "'$2").replace(/^(Patriots|Warriors)\s/i, '');
   const every = Math.ceil(pts.length / 9);
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.a.svp).toFixed(1)}`).join('');
+  const area = `${path}L${x(pts.length - 1).toFixed(1)},${H - B}L${x(0).toFixed(1)},${H - B}Z`;
   $('chart').innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Save percentage by season">
+      <defs><linearGradient id="fillg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f5fd0" stop-opacity=".16"/><stop offset="1" stop-color="#2f5fd0" stop-opacity="0"/></linearGradient></defs>
       <g class="grid">${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}</g>
       <g class="axis">${ticks.map(v => `<text x="${L - 8}" y="${y(v) + 3.5}" text-anchor="end">${fmtSvp(v)}</text>`).join('')}
         ${pts.map((p, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${esc(short(p.s))}</text>`).join('')}</g>
+      <path d="${area}" fill="url(#fillg)"/>
       <line x1="${L}" x2="${W - R}" y1="${y(career)}" y2="${y(career)}" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="5 4"/>
       <text x="${W - R}" y="${y(career) - 6}" text-anchor="end" font-size="10.5" font-family="DM Mono,monospace" fill="#8a5300">career ${fmtSvp(career)}</text>
       <path d="${path}" fill="none" stroke="var(--data)" stroke-width="2" stroke-linejoin="round"/>
@@ -611,10 +858,10 @@ function renderChart() {
   const tip = $('tip'), svg = $('chart').querySelector('svg');
   svg.addEventListener('mousemove', e => {
     const r = e.target.closest('.hit'); if (!r) { tip.style.opacity = 0; return; }
-    const p = pts[+r.dataset.i], box = svg.getBoundingClientRect(), scale = box.width / W;
+    const p = pts[+r.dataset.i], scale = svg.getBoundingClientRect().width / W;
     tip.innerHTML = `${esc(p.s)}<br><b>${fmtSvp(p.a.svp)}</b> · ${p.a.gp} GP · ${p.a.sa} shots · GAA ${fmtGaa(p.a.gaa)}`;
-    tip.style.left = (x(+r.dataset.i) * scale + 12) + 'px';
-    tip.style.top = (y(p.a.svp) * scale + 8) + 'px';
+    tip.style.left = (x(+r.dataset.i) * scale + 14) + 'px';
+    tip.style.top = (y(p.a.svp) * scale + 10) + 'px';
     tip.style.opacity = 1;
   });
   svg.addEventListener('mouseleave', () => tip.style.opacity = 0);
@@ -631,7 +878,6 @@ const COLS = [
   ['ga', 'GA', '', g => lineOf(g).ga],
   ['sv', 'SV', '', g => lineOf(g).sv],
   ['svp', 'SV%', '', g => lineOf(g).svp ?? -1],
-  ['min', 'Min', '', g => lineOf(g).min ?? -1],
 ];
 function filteredGames() {
   const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fv = $('f-venue').value, fr = $('f-result').value;
@@ -639,6 +885,8 @@ function filteredGames() {
     (!fs || g.season === fs) && (!fv || (g.venue || '') === fv) && (!fr || g.result === fr) &&
     (!q || [g.opponent, g.season, g.notes, g.div, g.venue].some(v => String(v || '').toLowerCase().includes(q))));
 }
+const resultCell = g => `${pill(g.result)}${g.ot ? `<span class="tag ot">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}`;
+const actionsCell = g => `<div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit" aria-label="Edit game">${ICON.edit}</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete" aria-label="Delete game">${ICON.del}</button></div>`;
 function renderGames() {
   const col = COLS.find(c => c[0] === sort.key) || COLS[0];
   const list = filteredGames().sort((a, b) => {
@@ -650,22 +898,21 @@ function renderGames() {
   const rows = list.map(g => {
     const x = lineOf(g), c = counts(g);
     return `<tr class="${c ? '' : 'dim'}">
-      <td class="l mono">${esc(fmtDate(g.date))}</td>
+      <td class="l mono">${esc(g.date || '—')}</td>
       <td class="l">${esc(g.season)}</td>
-      <td class="l">${esc(g.venue)}${g.div ? ` <span class="k mono" style="color:var(--faint)">${esc(g.div)}</span>` : ''}</td>
+      <td class="l">${esc(g.venue)}${g.div ? ` <span class="sub-txt mono">${esc(g.div)}</span>` : ''}</td>
       <td class="l">${esc(g.opponent)}</td>
-      <td class="l"><span class="res ${esc(g.result)}">${RESULT_LABEL[g.result] ?? '—'}</span>${g.ot ? ` <span style="color:var(--muted);font-size:12px">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}</td>
+      <td class="l">${resultCell(g)}</td>
       <td>${c ? x.sa : '<span class="tag ns">no shots</span>'}</td>
       <td>${x.ga}${x.en ? `<span class="tag en" title="${x.en} empty-net goal${x.en > 1 ? 's' : ''}, not charged">+${x.en} EN</span>` : ''}</td>
       <td>${c ? x.sv : ''}</td>
       <td><b>${c ? fmtSvp(x.svp) : ''}</b></td>
-      <td class="mono">${fmtMin(x.min)}</td>
-      <td><div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit" aria-label="Edit game">✎</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete" aria-label="Delete game">✕</button></div></td>
+      <td>${actionsCell(g)}</td>
     </tr>`;
   }).join('');
   const a = aggregate(list);
-  const tot = list.length ? `<tr class="tot"><td class="l" colspan="4">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td><td></td></tr>` : '';
-  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
+  const tot = list.length ? `<tr class="tot"><td class="l" colspan="4">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td></tr>` : '';
+  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="10" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
 }
 
 // ── Season detail ────────────────────────────────────────────────────────────
@@ -680,14 +927,14 @@ function renderSeasonDetail() {
       <div class="big"><div class="l">Record</div><div class="v">${record(a)}</div><div class="s">${a.gp} GP · ${a.so} SO${a.missing ? ` · ${a.missing} without shots` : ''}</div></div>
     </div>
     <div class="card" style="margin-top:12px"><div class="tbl-wrap"><table>
-      <thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Result</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th>Min</th><th></th></tr></thead>
+      <thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Div</th><th class="l">Result</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th></th></tr></thead>
       <tbody>${list.map(g => { const x = lineOf(g), c = counts(g); return `<tr class="${c ? '' : 'dim'}">
-        <td class="l mono">${esc(fmtDate(g.date))}</td><td class="l">${esc(g.opponent)}</td>
-        <td class="l"><span class="res ${esc(g.result)}">${RESULT_LABEL[g.result] ?? '—'}</span>${g.ot ? ` <span style="color:var(--muted);font-size:12px">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}</td>
+        <td class="l mono">${esc(g.date || '—')}</td><td class="l">${esc(g.opponent)}</td><td class="l sub-txt mono">${esc(g.div)}</td>
+        <td class="l">${resultCell(g)}</td>
         <td>${c ? x.sa : '<span class="tag ns">no shots</span>'}</td><td>${x.ga}${x.en ? `<span class="tag en">+${x.en} EN</span>` : ''}</td>
-        <td>${c ? x.sv : ''}</td><td><b>${c ? fmtSvp(x.svp) : ''}</b></td><td class="mono">${fmtMin(x.min)}</td>
-        <td><div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit">✎</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete">✕</button></div></td></tr>`; }).join('')}
-      <tr class="tot"><td class="l" colspan="3">Season</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td><td></td></tr></tbody>
+        <td>${c ? x.sv : ''}</td><td><b>${c ? fmtSvp(x.svp) : ''}</b></td>
+        <td>${actionsCell(g)}</td></tr>`; }).join('')}
+      <tr class="tot"><td class="l" colspan="4">Season · ${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td></tr></tbody>
     </table></div></div>`;
 }
 
@@ -696,11 +943,11 @@ async function renameSeason() {
   const to = (prompt(`Rename “${from}” to:\n(Use an existing season name to merge them.)`, from) || '').trim();
   if (!to || to === from) return;
   const next = games.map(g => g.season === from ? { ...g, season: to } : g);
-  try { await api('PUT', '/api/games', next); games = next; refresh(); $('f-detail').value = to; renderSeasonDetail(); toast(`Renamed to “${to}”`); }
+  try { await api('PUT', '/api/games', next); games = next; refresh(); setSelect('f-detail', to); renderSeasonDetail(); toast(`Renamed to “${to}”`); }
   catch (e) { toast('Rename failed: ' + e.message, { err: true }); await reload(); refresh(); }
 }
 
-// ── Pickers & datalists ──────────────────────────────────────────────────────
+// ── Pickers ──────────────────────────────────────────────────────────────────
 function fillSelect(sel, items, allLabel) {
   const cur = sel.value;
   sel.innerHTML = (allLabel ? `<option value="">${allLabel}</option>` : '') + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
@@ -708,33 +955,25 @@ function fillSelect(sel, items, allLabel) {
 }
 function fillPickers() {
   const seasons = seasonsSorted();
-  const venues = [...new Set(games.map(g => g.venue).filter(Boolean))].sort();
-  const opps = [...new Set(games.map(g => g.opponent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   fillSelect($('f-season'), seasons.slice().reverse(), 'All seasons');
-  fillSelect($('f-venue'), venues, 'All rinks');
+  fillSelect($('f-venue'), uniq('venue').sort((a, b) => a.localeCompare(b)), 'All rinks');
   const det = $('f-detail'), had = det.value;
   fillSelect(det, seasons.slice().reverse());
   if (!seasons.includes(had) && seasons.length) det.value = seasons.at(-1);
-  $('dl-season').innerHTML = seasons.slice().reverse().map(s => `<option value="${esc(s)}">`).join('');
-  $('dl-venue').innerHTML = venues.map(s => `<option value="${esc(s)}">`).join('');
-  $('dl-opp').innerHTML = opps.map(s => `<option value="${esc(s)}">`).join('');
+  syncSelects();
 }
 
 // ── Add / edit form ──────────────────────────────────────────────────────────
 const F = id => $(id);
+const otValue = () => document.querySelector('input[name=ot]:checked')?.value || '';
+const setOT = v => { const r = document.querySelector(`input[name=ot][value="${v || ''}"]`); if (r) r.checked = true; };
 function readForm() {
   return {
     date: F('f-date').value, season: F('f-season-in').value.trim(), venue: F('f-venue-in').value.trim(),
     div: F('f-div').value.trim(), opponent: F('f-opp').value.trim(),
-    gf: intOrNull(F('f-gf').value), ga: int(F('f-ga').value), en: int(F('f-en').value), ot: F('f-ot').value,
-    sa: int(F('f-sa').value), mp: normMinutes(F('f-min').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
+    gf: intOrNull(F('f-gf').value), ga: int(F('f-ga').value), en: int(F('f-en').value), ot: otValue(),
+    sa: int(F('f-sa').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
   };
-}
-function normMinutes(v) {
-  const s = String(v || '').trim(); if (!s) return '';
-  const m = minutesOf({ mp: s }); if (m == null) return s; // keep as typed; validation flags it
-  const mm = Math.floor(m), ss = Math.round((m - mm) * 60);
-  return `${mm}:${String(ss).padStart(2, '0')}`;
 }
 function autoResult(f) {
   if (f.gf == null) return null;
@@ -752,24 +991,29 @@ function validate(f) {
   const gga = f.ga - Math.min(f.en, f.ga);
   if (f.sa > 0 && gga > f.sa) errs.push(`You can’t allow ${gga} goal${gga === 1 ? '' : 's'} on ${f.sa} shot${f.sa === 1 ? '' : 's'}. Check shots on you.`);
   if (f.sa === 0) infos.push('No shots entered: the game is saved but left out of your stats.');
-  if (f.mp && minutesOf({ mp: f.mp }) == null) errs.push('Minutes should look like 51 or 50:47.');
   if (f.resultChoice === 'auto') {
     if (result === null) errs.push('Enter goals for, or pick the decision yourself.');
-    if (result === 'BAD') { errs.push('A game decided in OT or a shootout can’t end tied. Count the winning goal in the final score.'); result = null; }
+    if (result === 'BAD') { errs.push('A game decided in overtime or a shootout can’t end tied. Count the winning goal in the final score.'); result = null; }
   } else if (f.gf != null) {
     const auto = autoResult(f);
     if (auto && auto !== 'BAD' && f.resultChoice !== 'ND' && auto !== f.resultChoice) warns.push(`The score says ${RESULT_LABEL[auto]}, but you picked ${RESULT_LABEL[f.resultChoice]}.`);
   }
-  if (f.ot && result === 'L') warns.push('A loss in OT or a shootout usually counts as an OT/SO loss.');
+  if (f.ot && result === 'L') warns.push('A loss in overtime or a shootout usually counts as an OT/SO loss.');
   if (f.date && f.opponent) {
     const dup = games.find(g => g.id !== editingId && g.date === f.date && String(g.opponent || '').toLowerCase() === f.opponent.toLowerCase());
     if (dup) warns.push(`You already have a game vs ${dup.opponent} on ${dup.date}.`);
   }
   return { errs, warns, infos, result };
 }
+function renderRinkHint(f) {
+  const el = $('rink-hint');
+  if (!f.venue) { el.textContent = ''; return; }
+  const len = rinkLength(f.venue);
+  el.innerHTML = len ? `${PERIODS} × ${len}-minute periods (${PERIODS * len} min)` : `No period length yet · <a href="#data">set it</a>`;
+}
 function renderPreview() {
   const f = readForm(), v = validate(f);
-  const g = { ...f, result: v.result || '?' }, x = lineOf(g);
+  const x = lineOf({ ...f });
   $('preview').innerHTML = `
     <h4>What gets saved</h4>
     <div class="pv-grid">
@@ -787,17 +1031,17 @@ function renderPreview() {
       ${f.en ? `<div class="msg info">${f.en} empty-net goal${f.en > 1 ? 's' : ''} won’t count against you.</div>` : ''}
     </div>`;
   $('save-btn').disabled = v.errs.length > 0;
-  F('f-sa').classList.toggle('bad', f.sa > 0 && (f.ga - Math.min(f.en, f.ga)) > f.sa);
-  F('f-en').classList.toggle('bad', f.en > f.ga);
-  $('min-hint').textContent = `Blank = full game (${settings.default_minutes} min)`;
+  F('f-sa').parentElement.classList.toggle('bad', f.sa > 0 && (f.ga - Math.min(f.en, f.ga)) > f.sa);
+  F('f-en').parentElement.classList.toggle('bad', f.en > f.ga);
+  renderRinkHint(f);
 }
 function startNewGame(clearSticky) {
   editingId = null; formIsEdit = false;
   $('form-title').textContent = 'Add game';
   $('edit-flag').classList.remove('show');
   $('save-btn').textContent = 'Save game';
-  ['f-date', 'f-opp', 'f-gf', 'f-ga', 'f-en', 'f-sa', 'f-min', 'f-notes'].forEach(id => F(id).value = '');
-  F('f-ot').value = ''; F('f-res').value = 'auto';
+  ['f-date', 'f-opp', 'f-gf', 'f-ga', 'f-en', 'f-sa', 'f-notes'].forEach(id => F(id).value = '');
+  setOT(''); setSelect('f-res', 'auto');
   const last = clearSticky ? {} : store.get('gv-last', {});
   F('f-season-in').value = last.season || ''; F('f-venue-in').value = last.venue || ''; F('f-div').value = last.div || '';
   renderPreview();
@@ -812,19 +1056,24 @@ function startEdit(id) {
   F('f-date').value = g.date || ''; F('f-season-in').value = g.season || ''; F('f-venue-in').value = g.venue || '';
   F('f-div').value = g.div || ''; F('f-opp').value = g.opponent || '';
   F('f-gf').value = g.gf ?? ''; F('f-ga').value = g.ga ?? ''; F('f-en').value = g.en || '';
-  F('f-ot').value = g.ot || ''; F('f-sa').value = g.sa ?? ''; F('f-min').value = g.mp || ''; F('f-notes').value = g.notes || '';
-  // Keep the saved decision unless the score clearly backs it up.
+  setOT(g.ot); F('f-sa').value = g.sa ?? ''; F('f-notes').value = g.notes || '';
+  // Keep the saved decision unless the score already gives the same answer.
   const auto = autoResult({ gf: intOrNull(g.gf), ga: int(g.ga), ot: g.ot || '' });
-  F('f-res').value = (auto && auto === g.result) ? 'auto' : (['W', 'L', 'OTL', 'T', 'ND'].includes(g.result) ? g.result : 'auto');
+  setSelect('f-res', (auto && auto === g.result) ? 'auto' : (['W', 'L', 'OTL', 'T', 'ND'].includes(g.result) ? g.result : 'auto'));
   renderPreview();
 }
 async function saveForm(e) {
   e.preventDefault();
+  closeDD();
   const f = readForm(), v = validate(f);
   if (v.errs.length) { renderPreview(); return; }
   const { resultChoice, ...rest } = f;
-  const orig = editingId ? games.find(g => g.id === editingId) : {};
-  const game = { ...orig, ...rest, result: v.result };
+  const orig = editingId ? games.find(g => g.id === editingId) : null;
+  const game = { ...(orig || {}), ...rest, result: v.result };
+  // Minutes played come from the rink's period length on new games, or when the rink changes.
+  const len = rinkLength(f.venue);
+  if (len && (!orig || orig.venue !== f.venue || !orig.mp)) game.mp = `${PERIODS * len}:00`;
+  if (!game.mp) game.mp = '';
   $('save-btn').disabled = true;
   try {
     if (editingId) {
@@ -853,6 +1102,46 @@ async function deleteGame(id) {
       catch (e) { toast('Undo failed: ' + e.message, { err: true }); }
     }});
   } catch (e) { toast('Delete failed: ' + e.message, { err: true }); await reload(); refresh(); }
+}
+
+// ── Rinks ────────────────────────────────────────────────────────────────────
+let rinkDraft = {};
+function renderRinks() {
+  rinkDraft = { ...settings.rinks };
+  drawRinks();
+}
+function drawRinks() {
+  const names = [...new Set([...uniq('venue'), ...Object.keys(rinkDraft)])].sort((a, b) => a.localeCompare(b));
+  const used = n => games.filter(g => (g.venue || '') === n).length;
+  $('rinks-table').innerHTML = names.length
+    ? `<thead><tr><th class="l">Rink / event</th><th class="l">Games</th><th>Period length</th><th>Game length</th></tr></thead><tbody>${names.map(n => {
+        const len = rinkDraft[n];
+        return `<tr><td class="l"><b>${esc(n)}</b></td><td class="l sub-txt">${used(n)}</td>
+          <td><input type="number" min="1" max="60" placeholder="—" value="${len ?? ''}" data-rink="${esc(n)}" aria-label="Period length for ${esc(n)}"></td>
+          <td class="len">${len ? `${PERIODS} × ${len} = ${PERIODS * len} min` : 'not set'}</td></tr>`; }).join('')}</tbody>`
+    : '<tbody><tr><td class="empty">Rinks show up here once you add games, or add one below.</td></tr></tbody>';
+}
+function readRinkInputs() {
+  document.querySelectorAll('#rinks-table input[data-rink]').forEach(i => {
+    const v = intOrNull(i.value);
+    if (v && v >= 1 && v <= 60) rinkDraft[i.dataset.rink] = v; else delete rinkDraft[i.dataset.rink];
+  });
+}
+function addRink() {
+  readRinkInputs();
+  const name = $('new-rink').value.trim(), len = intOrNull($('new-rink-len').value);
+  if (!name) { toast('Type a rink name first.', { err: true }); return; }
+  if (!len || len > 60) { toast('Period length should be 1–60 minutes.', { err: true }); return; }
+  const existing = Object.keys(rinkDraft).concat(uniq('venue')).find(r => r.toLowerCase() === name.toLowerCase());
+  rinkDraft[existing || name] = len;
+  $('new-rink').value = ''; $('new-rink-len').value = '';
+  drawRinks();
+}
+async function saveRinks(e) {
+  e.preventDefault();
+  readRinkInputs();
+  try { settings = await api('PUT', '/api/settings', { rinks: rinkDraft }); settings.rinks = settings.rinks || {}; drawRinks(); toast('Rinks saved'); }
+  catch (err) { toast('Rinks not saved: ' + err.message, { err: true }); }
 }
 
 // ── Import / export ──────────────────────────────────────────────────────────
@@ -907,14 +1196,7 @@ function exportCSV() {
   download('games.csv', '\ufeff' + csv, 'text/csv');
 }
 
-// ── Settings, backups, danger ────────────────────────────────────────────────
-function renderSettings() { $('s-basis').value = settings.gaa_basis; $('s-min').value = settings.default_minutes; }
-async function saveSettings(e) {
-  e.preventDefault();
-  const next = { gaa_basis: $('s-basis').value, default_minutes: Math.min(200, Math.max(1, int($('s-min').value) || 60)) };
-  try { settings = await api('PUT', '/api/settings', next); toast('Settings saved'); refresh(); }
-  catch (err) { toast('Settings not saved: ' + err.message, { err: true }); }
-}
+// ── Backups & danger zone ────────────────────────────────────────────────────
 async function renderBackups() {
   const t = $('backups-table');
   try {
@@ -951,31 +1233,44 @@ function toast(msg, opts = {}) {
 }
 
 // ── Wiring ───────────────────────────────────────────────────────────────────
+document.querySelectorAll('select.dd-enhance').forEach(enhanceSelect);
+combo(F('f-season-in'), () => seasonsSorted().reverse(), 'season');
+combo(F('f-venue-in'), rinkNames, 'rink');
+combo(F('f-div'), () => uniq('div').sort((a, b) => a.localeCompare(b)), 'division');
+combo(F('f-opp'), () => uniq('opponent').sort((a, b) => a.localeCompare(b)), 'team');
+document.querySelectorAll('.step input').forEach(stepper);
+
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-edit],[data-del],[data-sort],[data-restore],[data-season]');
   if (!t) return;
   if (t.dataset.edit) startEdit(t.dataset.edit);
   else if (t.dataset.del) deleteGame(t.dataset.del);
   else if (t.dataset.restore) restoreBackup(t.dataset.restore);
-  else if (t.dataset.season !== undefined) { $('f-detail').value = t.dataset.season; }
+  else if (t.dataset.season !== undefined) setSelect('f-detail', t.dataset.season);
   else if (t.dataset.sort) {
     const k = t.dataset.sort;
-    sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: ['date', 'sa', 'sv', 'svp', 'min', 'ga'].includes(k) ? -1 : 1 };
+    sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: ['date', 'sa', 'sv', 'svp', 'ga'].includes(k) ? -1 : 1 };
     renderGames();
   }
 });
-['q', 'f-season', 'f-venue', 'f-result'].forEach(id => $(id).addEventListener('input', renderGames));
-$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-venue', 'f-result'].forEach(id => $(id).value = ''); renderGames(); });
+$('q').addEventListener('input', renderGames);
+['f-season', 'f-venue', 'f-result'].forEach(id => $(id).addEventListener('change', renderGames));
+$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-venue', 'f-result'].forEach(id => $(id).value = ''); syncSelects(); renderGames(); });
 $('f-detail').addEventListener('change', renderSeasonDetail);
 $('rename-season').addEventListener('click', renameSeason);
 $('game-form').addEventListener('input', renderPreview);
+$('game-form').addEventListener('change', renderPreview);
 $('game-form').addEventListener('submit', saveForm);
 $('clear-form').addEventListener('click', () => editingId ? startEdit(editingId) : startNewGame(true));
 $('cancel-edit').addEventListener('click', () => { editingId = null; location.hash = '#games'; });
-$('settings-form').addEventListener('submit', saveSettings);
+$('rinks-form').addEventListener('submit', saveRinks);
+$('rinks-form').addEventListener('input', e => { if (e.target.dataset.rink !== undefined) { readRinkInputs(); const td = e.target.closest('tr').querySelector('.len'); const len = rinkDraft[e.target.dataset.rink]; td.textContent = len ? `${PERIODS} × ${len} = ${PERIODS * len} min` : 'not set'; } });
+$('add-rink').addEventListener('click', addRink);
+$('new-rink').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addRink(); } });
 $('export-json').addEventListener('click', () => download('games.json', JSON.stringify(games, null, 2), 'application/json'));
 $('export-csv').addEventListener('click', exportCSV);
 $('import-btn').addEventListener('click', importJSON);
+$('import-file').addEventListener('change', e => { $('file-name').textContent = e.target.files[0]?.name || 'No file chosen'; });
 $('delete-all').addEventListener('click', deleteAll);
 window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#add')) editingId = null; route(); });
 

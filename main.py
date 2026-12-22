@@ -2,7 +2,7 @@
 
 Data lives in DATA_DIR (a Docker volume):
   games.json      the game list
-  settings.json   app settings (GAA basis, default game length)
+  settings.json   app settings (period length for each rink)
   backups/        a timestamped copy of games.json is kept before every change
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ MAX_BACKUPS = int(os.environ.get("MAX_BACKUPS", "50"))
 VERSION_FILE = BASE_DIR / "VERSION"
 APP_VERSION = VERSION_FILE.read_text().strip() if VERSION_FILE.exists() else "dev"
 
-DEFAULT_SETTINGS = {"gaa_basis": "per60", "default_minutes": 60}
+DEFAULT_SETTINGS = {"rinks": {}}
 
 app = FastAPI(title="GoalieVault API", version=APP_VERSION)
 _lock = threading.Lock()
@@ -76,8 +76,22 @@ class Game(BaseModel):
 
 
 class Settings(BaseModel):
-    gaa_basis: Literal["per60", "pergame"] = "per60"
-    default_minutes: int = Field(default=60, ge=1, le=200)
+    # Period length in minutes for each rink, e.g. {"Main Rink": 20}.
+    # New games at that rink get 3 × that length as minutes played.
+    rinks: dict[str, int] = Field(default_factory=dict)
+
+    @field_validator("rinks")
+    @classmethod
+    def _sane_lengths(cls, v):
+        out = {}
+        for name, minutes in v.items():
+            name = name.strip()
+            if not name:
+                continue
+            if not 1 <= minutes <= 60:
+                raise ValueError(f"period length for {name} should be 1–60 minutes")
+            out[name] = minutes
+        return out
 
 
 # ── Storage helpers ──────────────────────────────────────────────────────────
@@ -239,9 +253,8 @@ def restore_backup(name: str):
 
 @app.get("/api/settings")
 def get_settings():
-    if SETTINGS_FILE.exists():
-        return {**DEFAULT_SETTINGS, **_read_json(SETTINGS_FILE)}
-    return DEFAULT_SETTINGS
+    data = _read_json(SETTINGS_FILE) if SETTINGS_FILE.exists() else {}
+    return {"rinks": data.get("rinks") or {}}
 
 
 @app.put("/api/settings")
