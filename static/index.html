@@ -261,6 +261,18 @@ input[type=date]{padding-right:8px}
 .loc-add input{height:30px;width:170px;font-size:13px;border-radius:999px;padding:0 12px}
 .loc-add .btn{height:30px;font-size:14px;padding:0 12px;border-radius:999px}
 .sub-row td{background:#fbfcfe}
+.ck-col{width:38px;padding-left:16px!important;padding-right:0!important;text-align:left!important}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink);cursor:pointer;vertical-align:middle}
+tr.sel td{background:#fff8e6!important}
+.bulk{border-color:#f0d58a;background:#fffdf6;position:sticky;top:66px;z-index:30;box-shadow:var(--shadow-pop)}
+@media (max-width:760px){.bulk{top:96px}}
+.bulk-top{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;padding:14px 16px 0}
+.bulk-top b{font-size:15px}
+.bulk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:10px 16px 12px}
+@media (max-width:1000px){.bulk-grid{grid-template-columns:1fr 1fr}}
+.bulk .actions{padding:0 16px 14px}
+.link-btn{background:none;border:none;color:var(--data);cursor:pointer;font-size:13px;padding:0;font-weight:600}
+.link-btn:hover{text-decoration:underline}
 .callout{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-bg);border:1px solid #f0d58a;color:#5c3d00;border-radius:12px;padding:10px 10px 10px 16px;margin-bottom:16px;font-size:13px}
 .arrow-to{color:var(--faint);padding:0 6px}
 .sub-row td:first-child{padding-left:28px;color:var(--muted)}
@@ -349,6 +361,18 @@ footer b{color:var(--gold)}
       <button class="btn btn-ghost btn-sm" id="clear-filters" type="button">Clear</button>
     </div>
   </div>
+  <div class="card ov bulk" id="bulk" hidden>
+    <div class="bulk-top"><b id="bulk-count"></b><button class="link-btn" type="button" id="bulk-clear">Clear selection</button>
+      <span class="note" style="margin:0">Fill in only what should change. Empty boxes stay as they are.</span></div>
+    <div class="bulk-grid">
+      <div class="fg"><label for="b-season">Season</label><input type="text" id="b-season" placeholder="Keep as is"></div>
+      <div class="fg"><label for="b-team">Team</label><input type="text" id="b-team" placeholder="Keep as is"></div>
+      <div class="fg"><label for="b-venue">Rink / event</label><input type="text" id="b-venue" placeholder="Keep as is"></div>
+      <div class="fg"><label for="b-rink">Location</label><input type="text" id="b-rink" placeholder="Keep as is"></div>
+      <div class="fg"><label for="b-div">Division</label><input type="text" id="b-div" placeholder="Keep as is"></div>
+    </div>
+    <div class="actions"><button class="btn btn-primary btn-sm" type="button" id="bulk-apply">Apply to selected</button><button class="btn btn-danger btn-sm" type="button" id="bulk-delete">Delete selected</button></div>
+  </div>
   <div class="card">
     <div class="tbl-wrap"><table id="games-table"></table></div>
   </div>
@@ -362,6 +386,7 @@ footer b{color:var(--gold)}
       <div class="fg grow" style="max-width:420px"><label for="f-detail">Season and team</label><select id="f-detail" class="dd-enhance"></select></div>
       <button class="btn btn-ghost btn-sm" id="rename-season" type="button">Rename season</button>
       <button class="btn btn-ghost btn-sm" id="change-team" type="button">Change team</button>
+      <button class="btn btn-ghost btn-sm" id="bulk-season" type="button">Edit these games together</button>
     </div>
   </div>
   <div id="season-detail"></div>
@@ -473,7 +498,7 @@ footer b{color:var(--gold)}
 
 <script>
 'use strict';
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 const PERIODS = 3;
 
 // ── Small helpers ────────────────────────────────────────────────────────────
@@ -959,7 +984,7 @@ function filteredGames() {
   const [fk, fvenue, floc] = $('f-venue').value ? JSON.parse($('f-venue').value) : [];
   return games.filter(g =>
     (!fs || g.season === fs) && (!fr || g.result === fr) && (!ft || (g.team || '') === JSON.parse(ft)) &&
-    (!fk || ((g.venue || '') === fvenue && (fk === 'v' || (g.rink || '') === floc))) &&
+    (!fk || ((g.venue || '') === fvenue && (fk === 'v' || (fk === 'r' && (g.rink || '') === floc) || (fk === 'n' && !g.rink)))) &&
     (!q || [g.opponent, g.season, g.team, g.notes, g.div, g.venue, g.rink].some(v => String(v || '').toLowerCase().includes(q))));
 }
 const resultCell = g => `${pill(g.result)}${g.ot ? `<span class="tag ot">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}`;
@@ -971,10 +996,14 @@ function renderGames() {
     return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir || chrono(b, a);
   });
   $('games-count').textContent = `${list.length} of ${games.length}`;
-  const head = COLS.map(([k, label, cls]) => `<th class="sortable ${cls}" data-sort="${k}">${label}${sort.key === k ? `<span class="arrow">${sort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th></th>';
+  visibleIds = list.map(g => g.id);
+  if (selectAllNext) { visibleIds.forEach(id => selected.add(id)); selectAllNext = false; }
+  for (const id of [...selected]) if (!visibleIds.includes(id)) selected.delete(id);   // only shown games stay selected
+  const head = '<th class="ck-col"><input type="checkbox" id="sel-all" aria-label="Select all shown games"></th>' + COLS.map(([k, label, cls]) => `<th class="sortable ${cls}" data-sort="${k}">${label}${sort.key === k ? `<span class="arrow">${sort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th></th>';
   const rows = list.map(g => {
     const x = lineOf(g), c = counts(g);
-    return `<tr class="${c ? '' : 'dim'}">
+    return `<tr class="${c ? '' : 'dim'}${selected.has(g.id) ? ' sel' : ''}">
+      <td class="ck-col"><input type="checkbox" data-sel="${esc(g.id)}" ${selected.has(g.id) ? 'checked' : ''} aria-label="Select game vs ${esc(g.opponent)}"></td>
       <td class="l mono">${esc(g.date || '—')}</td>
       <td class="l">${esc(g.season)}</td>
       <td class="l">${esc(g.team)}</td>
@@ -989,8 +1018,73 @@ function renderGames() {
     </tr>`;
   }).join('');
   const a = aggregate(list);
-  const tot = list.length ? `<tr class="tot"><td class="l" colspan="5">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td></tr>` : '';
-  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
+  const tot = list.length ? `<tr class="tot"><td></td><td class="l" colspan="5">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td></tr>` : '';
+  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="12" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
+  const all = $('sel-all'), nSel = selected.size;
+  all.checked = nSel > 0 && nSel === visibleIds.length; all.indeterminate = nSel > 0 && nSel < visibleIds.length;
+  updateBulkBar();
+}
+
+// ── Bulk edit ────────────────────────────────────────────────────────────────
+const selected = new Set();
+let visibleIds = [], lastClicked = null, selectAllNext = false;
+const BULK = [['season', 'b-season', 'season'], ['team', 'b-team', 'team'], ['venue', 'b-venue', 'rink'], ['rink', 'b-rink', 'location'], ['div', 'b-div', 'division']];
+function updateBulkBar() {
+  const n = selected.size;
+  $('bulk').hidden = n === 0;
+  if (!n) { closeDD(); return; }
+  $('bulk-count').textContent = `${n} game${n === 1 ? '' : 's'} selected`;
+  $('bulk-apply').textContent = `Apply to ${n} game${n === 1 ? '' : 's'}`;
+  $('bulk-delete').textContent = `Delete ${n}`;
+}
+function toggleSelect(id, checked, shift) {
+  if (shift && lastClicked && visibleIds.includes(lastClicked)) {
+    const [a, b] = [visibleIds.indexOf(lastClicked), visibleIds.indexOf(id)].sort((x, y) => x - y);
+    visibleIds.slice(a, b + 1).forEach(x => checked ? selected.add(x) : selected.delete(x));
+  } else checked ? selected.add(id) : selected.delete(id);
+  lastClicked = id;
+  renderGames();
+}
+const selectedVenue = () => { const v = [...new Set(games.filter(g => selected.has(g.id)).map(g => g.venue || ''))]; return v.length === 1 ? v[0] : null; };
+async function bulkApply() {
+  const ch = {};
+  for (const [k, id] of BULK) { const v = $(id).value.trim(); if (v) ch[k] = v; }
+  if (!Object.keys(ch).length) { toast('Fill in at least one box to change.', { err: true }); return; }
+  const n = selected.size, desc = BULK.filter(([k]) => ch[k]).map(([k, , label]) => `${label} → ${ch[k]}`).join(', ');
+  if (!confirm(`Change ${n} game${n === 1 ? '' : 's'}: ${desc}?`)) return;
+  const before = games, len = ch.venue ? rinkLength(ch.venue) : null;
+  const next = games.map(g => {
+    if (!selected.has(g.id)) return g;
+    const out = { ...g, ...ch };
+    if (ch.venue && !same(ch.venue, g.venue) && len) out.mp = `${PERIODS * len}:00`;
+    return out;
+  });
+  try {
+    await api('PUT', '/api/games', next);
+    games = next; selected.clear(); BULK.forEach(([, id]) => $(id).value = ''); refresh();
+    toast(`Updated ${n} game${n === 1 ? '' : 's'}: ${desc}`, { action: 'Undo', onAction: () => bulkUndo(before) });
+  } catch (e) { toast('Not saved: ' + e.message, { err: true }); }
+}
+async function bulkDelete() {
+  const n = selected.size;
+  if (!confirm(`Delete ${n} game${n === 1 ? '' : 's'}?`)) return;
+  const before = games, next = games.filter(g => !selected.has(g.id));
+  try { await api('PUT', '/api/games', next); games = next; selected.clear(); refresh(); toast(`Deleted ${n} game${n === 1 ? '' : 's'}`, { action: 'Undo', onAction: () => bulkUndo(before) }); }
+  catch (e) { toast('Not deleted: ' + e.message, { err: true }); }
+}
+async function bulkUndo(before) {
+  try { await api('PUT', '/api/games', before); games = before; refresh(); toast('Undone'); }
+  catch (e) { toast('Undo failed: ' + e.message, { err: true }); }
+}
+function bulkFromSeason() {
+  if (!$('f-detail').value) return;
+  const [season, team] = JSON.parse($('f-detail').value);
+  $('q').value = ''; $('f-venue').value = ''; $('f-result').value = '';
+  $('f-season').value = season;
+  const tv = JSON.stringify(team);
+  $('f-team').value = [...$('f-team').options].some(o => o.value === tv) ? tv : '';
+  syncSelects(); selected.clear(); selectAllNext = true;
+  location.hash = '#games';
 }
 
 // ── Season detail ────────────────────────────────────────────────────────────
@@ -1081,6 +1175,8 @@ function fillVenueFilter() {
     opts.push(`<option value="${esc(JSON.stringify(['v', v]))}">${esc(v)}</option>`);
     for (const l of [...new Set(games.filter(g => g.venue === v && g.rink).map(g => g.rink))].sort(byName))
       opts.push(`<option value="${esc(JSON.stringify(['r', v, l]))}">${esc(v)} · ${esc(l)}</option>`);
+    const vg = games.filter(g => g.venue === v);
+    if (vg.some(g => g.rink) && vg.some(g => !g.rink)) opts.push(`<option value="${esc(JSON.stringify(['n', v]))}">${esc(v)} · No location</option>`);
   }
   sel.innerHTML = opts.join('');
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : '';
@@ -1391,6 +1487,11 @@ combo(F('f-team-in'), () => uniq('team').sort(byName), 'team');
 combo(F('f-venue-in'), rinkNames, 'rink');
 combo(F('f-rink'), () => locationsFor(F('f-venue-in').value.trim()), 'location');
 combo(F('f-div'), () => uniq('div').sort((a, b) => a.localeCompare(b)), 'division');
+combo($('b-season'), () => seasonsSorted().reverse(), 'season');
+combo($('b-team'), () => uniq('team').sort(byName), 'team');
+combo($('b-venue'), rinkNames, 'rink');
+combo($('b-rink'), () => locationsFor($('b-venue').value.trim() || selectedVenue()), 'location');
+combo($('b-div'), () => uniq('div').sort(byName), 'division');
 combo(F('f-opp'), () => uniq('opponent').sort((a, b) => a.localeCompare(b)), 'team');
 document.querySelectorAll('.step input').forEach(stepper);
 
@@ -1414,6 +1515,15 @@ $('f-detail').addEventListener('change', renderSeasonDetail);
 $('rename-season').addEventListener('click', () => editTeamSeason('season'));
 $('change-team').addEventListener('click', () => editTeamSeason('team'));
 $('split-apply').addEventListener('click', applySplit);
+$('games-table').addEventListener('click', e => {
+  const box = e.target.closest('input[data-sel]');
+  if (box) { toggleSelect(box.dataset.sel, box.checked, e.shiftKey); return; }
+  if (e.target.id === 'sel-all') { const on = selected.size < visibleIds.length; selected.clear(); if (on) visibleIds.forEach(id => selected.add(id)); renderGames(); }
+});
+$('bulk-clear').addEventListener('click', () => { selected.clear(); renderGames(); });
+$('bulk-apply').addEventListener('click', bulkApply);
+$('bulk-delete').addEventListener('click', bulkDelete);
+$('bulk-season').addEventListener('click', bulkFromSeason);
 $('game-form').addEventListener('input', renderPreview);
 $('game-form').addEventListener('change', renderPreview);
 $('game-form').addEventListener('submit', saveForm);

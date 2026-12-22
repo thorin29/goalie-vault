@@ -7,6 +7,7 @@ A self-hosted stats tracker for hockey goalies. One small Docker container, your
 - Career, season, team and per-rink stats: GP, record, SA, GA, saves, SV%, GAA, shutouts
 - Save-percentage-by-season chart, personal bests and your last five games
 - Game list with search, filters, sortable columns and a totals row for whatever you've filtered (handy for "how do I do against this team?")
+- Bulk edit: tick games (or every game matching your filters) and set season, team, rink, location or division for all of them at once, with undo
 - Add and **edit** games, with a live preview of exactly what will be saved and checks that stop impossible entries
 - Pick-or-add menus for season, rink, division and opponent, so names stay consistent
 - Rinks with locations under them (e.g. an organization with several arenas), stats by rink and by location, and a period length per rink so new games record minutes played automatically
