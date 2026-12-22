@@ -4,561 +4,994 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GoalieVault</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --rink:#06121f;--rink2:#0b1f35;--blue:#1155cc;--red:#c0392b;
-  --gold:#f5a623;--gold2:#ffd166;--text:#06121f;--muted:#5a7899;
-  --surface:#fff;--surface2:#f4f8fc;--border:#d5e6f5;
-  --w:#1a6b3a;--l:#b22222;--otl:#c05800;
+  --ink:#0b1b2e; --ink2:#132a45; --ink3:#1d3a5c;
+  --gold:#e3a21a; --gold2:#ffcf5a;
+  --data:#2f5fd0;
+  --text:#0b1b2e; --muted:#5b6f86; --faint:#8a9bb0;
+  --surface:#fff; --bg:#f3f6fa; --line:#dde5ee; --line2:#eef2f7;
+  --w:#17803d; --l:#b42318; --otl:#b54708; --nd:#5b6f86;
+  --radius:12px;
+  --mono:'DM Mono',ui-monospace,monospace;
+  --display:'Bebas Neue',Impact,sans-serif;
 }
-body{font-family:'DM Sans',sans-serif;background:var(--surface2);color:var(--text);min-height:100vh}
-header{background:var(--rink);position:sticky;top:0;z-index:100;box-shadow:0 2px 16px #000a}
-.hdr{max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:10px 24px}
-.wordmark{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--gold2);white-space:nowrap}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.45}
+a{color:var(--data)}
+button,input,select{font:inherit;color:inherit}
+
+/* Header */
+header{background:var(--ink);position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.hdr{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
+.wordmark{font-family:var(--display);font-size:26px;letter-spacing:2px;color:var(--gold2);white-space:nowrap;display:flex;align-items:center;gap:8px;text-decoration:none}
 .wordmark span{color:#fff}
-nav{display:flex;gap:2px;flex:1}
-nav button{background:none;border:none;color:rgba(255,255,255,.55);font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;padding:7px 16px;border-radius:6px;cursor:pointer;transition:.15s;letter-spacing:.5px;text-transform:uppercase}
-nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
-nav button.active{color:var(--gold2);background:rgba(245,166,35,.12)}
-.sync-status{margin-left:auto;font-size:11px;font-family:'DM Mono',monospace;padding:4px 10px;border-radius:4px;transition:.3s}
-.sync-ok{color:#4caf8a;background:rgba(76,175,138,.1)}
-.sync-err{color:#e57373;background:rgba(229,115,115,.1)}
-.sync-busy{color:var(--gold2);background:rgba(245,166,35,.1)}
-main{max-width:1300px;margin:0 auto;padding:24px}
+nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{color:rgba(255,255,255,.6);text-decoration:none;font-weight:600;font-size:12.5px;padding:8px 14px;border-radius:8px;letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;transition:background .15s,color .15s}
+nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
+nav a.active{color:var(--gold2);background:rgba(227,162,26,.14)}
+.sync{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.sync.ok{color:#7fd6a4;background:rgba(127,214,164,.1)}
+.sync.busy{color:var(--gold2);background:rgba(227,162,26,.12)}
+.sync.err{color:#ff9b8f;background:rgba(255,155,143,.12)}
+@media (max-width:760px){
+  .hdr{gap:8px;padding:8px 14px}
+  nav{order:3;flex-basis:100%}
+  .sync{margin-left:auto}
+  .wordmark{font-size:22px;letter-spacing:1.5px}
+  main{padding:16px 12px 32px}
+  .big .v{font-size:38px}
+}
+
+.banner{display:none;background:#fff4d6;color:#6b4a00;border-bottom:1px solid #f0d58a;padding:8px 20px;font-size:13px;text-align:center}
+.banner.show{display:block}
+
+main{max-width:1280px;margin:0 auto;padding:22px 20px 40px}
 .panel{display:none}.panel.active{display:block}
-.hero-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:22px}
-.hero-card{background:var(--rink);border-radius:8px;padding:16px 12px;text-align:center}
-.hero-card .v{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;color:var(--gold2)}
-.hero-card .l{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:3px}
-.hero-card.hi{background:linear-gradient(135deg,var(--blue),#0a3a7a)}
-.sh{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--rink);margin-bottom:14px;display:flex;align-items:center;gap:12px}
-.sh::after{content:'';flex:1;height:1px;background:var(--border)}
-.card{background:var(--surface);border-radius:10px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px}
-.card-hdr{background:var(--rink2);color:#fff;padding:11px 18px;display:flex;align-items:center;justify-content:space-between}
-.card-hdr .title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px}
-.card-hdr .sub{font-size:11px;color:rgba(255,255,255,.4)}
+
+/* Headings & cards */
+.sh{font-family:var(--display);font-size:22px;letter-spacing:1.6px;color:var(--ink);margin:6px 0 12px;display:flex;align-items:center;gap:12px}
+.sh::after{content:'';flex:1;height:1px;background:var(--line)}
+.sh .aside{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0;color:var(--muted);order:2}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
+.card-hdr{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.card-hdr .title{font-weight:700;font-size:14px}
+.card-hdr .sub{font-size:12px;color:var(--muted)}
+.card-body{padding:16px}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.grid2>*{min-width:0}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+
+/* Hero stats */
+.hero{display:grid;grid-template-columns:repeat(3,1fr) 2fr;gap:12px;margin-bottom:8px}
+@media (max-width:900px){.hero{grid-template-columns:repeat(3,1fr)}.hero .minis{grid-column:1/-1}}
+@media (max-width:520px){.hero{grid-template-columns:1fr 1fr}.hero .big:nth-child(3){grid-column:1/-1}}
+.big{background:var(--ink);border-radius:var(--radius);padding:16px 18px;color:#fff;position:relative;overflow:hidden}
+.big::after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;border:14px solid rgba(255,255,255,.04)}
+.big .l{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.big .v{font-family:var(--display);font-size:46px;line-height:1.05;color:var(--gold2);letter-spacing:1px;margin-top:2px}
+.big .s{font-size:12px;color:rgba(255,255,255,.55)}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mini .v{font-family:var(--display);font-size:26px;line-height:1;color:var(--ink);letter-spacing:.5px}
+.mini .l{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.note{font-size:12px;color:var(--muted);margin:6px 2px 18px}
+
+/* Tables */
 .tbl-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:var(--rink);color:rgba(255,255,255,.65);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:8px 12px;text-align:center;white-space:nowrap}
-th:first-child{text-align:left}
-td{padding:8px 12px;text-align:center;border-bottom:1px solid var(--border);font-size:13px}
-td:first-child{text-align:left;font-weight:500}
-tr:last-child td{border-bottom:none}
-tr:nth-child(even) td{background:var(--surface2)}
-tr.tot td{background:#e8f0fb!important;font-weight:700;font-family:'DM Mono',monospace;border-top:2px solid var(--blue)}
-.svp-good{color:var(--w);font-weight:700}
-.svp-ok{color:var(--otl);font-weight:700}
-.svp-bad{color:var(--l);font-weight:700}
-.W{color:var(--w);font-weight:700}.L{color:var(--l)}.OTL{color:var(--otl)}
-.so-badge{background:#e8f5ee;color:var(--w);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end}
-.fg{display:flex;flex-direction:column;gap:4px}
-.fg label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.fg select,.fg input{font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 11px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);min-width:140px}
-.fg select:focus,.fg input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(17,85,204,.1)}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:18px}
-.fgroup{display:flex;flex-direction:column;gap:5px}
-.fgroup label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-.fgroup input,.fgroup select{font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);transition:.15s}
-.fgroup input:focus,.fgroup select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(17,85,204,.1)}
-.form-actions{padding:0 18px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.btn{font-family:'Bebas Neue',sans-serif;letter-spacing:1px;font-size:16px;padding:9px 22px;border-radius:7px;border:none;cursor:pointer;transition:.15s}
-.btn-primary{background:var(--rink);color:#fff}.btn-primary:hover{background:var(--blue)}
-.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{background:var(--border)}
-.btn-danger{background:#fde8e8;color:var(--l);border:1px solid #f5c0c0}.btn-danger:hover{background:#fbd0d0}
-.feedback{font-size:13px;font-weight:600;color:var(--w)}.feedback.err{color:var(--l)}
-.del{background:none;border:none;color:#ccc;cursor:pointer;font-size:15px;padding:2px 6px;border-radius:4px;transition:.15s}
-.del:hover{color:var(--l);background:#fde8e8}
-.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
-.info-box{background:#e8f0fb;border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;color:#1a3060;margin-bottom:16px;line-height:1.6}
-.info-box strong{font-weight:700}
-.import-area{display:flex;gap:10px;align-items:center;padding:18px;flex-wrap:wrap}
-.import-area input[type=file]{font-size:13px}
+th{background:var(--line2);color:var(--muted);font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;padding:9px 10px;text-align:right;white-space:nowrap;position:sticky;top:0}
+th.l,td.l{text-align:left}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--ink)}
+th .arrow{color:var(--gold);margin-left:3px}
+td{padding:8px 10px;text-align:right;border-top:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:#f8fafd}
+tr.tot td{background:#eef3fb;font-weight:700;border-top:2px solid var(--ink3)}
+tr.dim td{color:var(--faint)}
+.mono{font-family:var(--mono);font-size:12px}
+.res{font-weight:700}
+.res.W{color:var(--w)}.res.L{color:var(--l)}.res.OTL{color:var(--otl)}.res.T,.res.ND,.res.\?{color:var(--nd)}
+.tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:1px 6px;border-radius:10px;vertical-align:1px;margin-left:4px}
+.tag.so{background:#e3f4e8;color:var(--w)}
+.tag.en{background:#fdf0dc;color:#8a5300}
+.tag.ns{background:var(--line2);color:var(--muted)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.row-actions{display:flex;gap:2px;justify-content:flex-end}
+.icon-btn{background:none;border:none;color:var(--faint);cursor:pointer;font-size:14px;padding:4px 7px;border-radius:6px;line-height:1}
+.icon-btn:hover{color:var(--ink);background:var(--line2)}
+.icon-btn.danger:hover{color:var(--l);background:#fdecea}
+
+/* Forms */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fg label{font-size:10.5px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.fg .hint{font-size:11.5px;color:var(--faint);line-height:1.3}
+input[type=text],input[type=date],input[type=number],input[type=search],select{font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0;width:100%}
+.filters .fg{width:auto}
+.filters input,.filters select{min-width:150px}
+input:focus,select:focus{outline:none;border-color:var(--data);box-shadow:0 0 0 3px rgba(47,95,208,.15)}
+input.bad{border-color:var(--l);box-shadow:0 0 0 3px rgba(180,35,24,.1)}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 14px}
+.form-grid .span2{grid-column:span 2}
+.form-grid .span4{grid-column:1/-1}
+.form-section{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);grid-column:1/-1;padding-top:6px;border-top:1px dashed var(--line);margin-top:4px}
+.form-section:first-child{border-top:none;padding-top:0;margin-top:0}
+@media (max-width:760px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .span2{grid-column:1/-1}}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font-family:var(--display);letter-spacing:1px;font-size:16px;padding:9px 20px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background .15s}
+.btn-primary{background:var(--ink);color:#fff}.btn-primary:hover{background:var(--ink3)}
+.btn-primary:disabled{background:#9aa8b8;cursor:not-allowed}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}.btn-ghost:hover{background:var(--line2)}
+.btn-danger{background:#fff;color:var(--l);border-color:#f3c3bd}.btn-danger:hover{background:#fdecea}
+.btn-sm{font-size:14px;padding:6px 14px}
+
+/* Live preview of the goalie line */
+.preview{background:var(--ink);color:#fff;border-radius:var(--radius);padding:16px 18px;position:sticky;top:84px}
+.preview h4{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:10px}
+.pv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin-bottom:12px}
+.pv-grid .v{font-family:var(--display);font-size:30px;line-height:1;color:var(--gold2)}
+.pv-grid .l{font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.5);text-transform:uppercase}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.msg{font-size:12.5px;padding:7px 10px;border-radius:8px;line-height:1.35}
+.msg.err{background:rgba(255,120,105,.16);color:#ffc2ba}
+.msg.warn{background:rgba(255,207,90,.14);color:#ffe3a1}
+.msg.info{background:rgba(255,255,255,.07);color:rgba(255,255,255,.75)}
+.edit-flag{display:none;background:#fff4d6;border:1px solid #f0d58a;color:#6b4a00;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.edit-flag.show{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* Bests & recent */
+.list{list-style:none}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:9px 16px;border-top:1px solid var(--line2)}
+.list li:first-child{border-top:none}
+.list .k{color:var(--muted);font-size:12.5px}
+.list .val{font-weight:700;text-align:right}
+.list .val small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+
+/* Chart */
+.chart{position:relative;padding:8px 12px 4px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .axis text{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.chart .grid line{stroke:var(--line2)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 10px;border-radius:8px;white-space:nowrap;opacity:0;transform:translate(-50%,-110%);transition:opacity .1s;z-index:5}
+.tip b{color:var(--gold2)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 14px 10px 16px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100vw - 30px)}
+.toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#7a1d14}
+.toast button{background:none;border:1px solid rgba(255,255,255,.3);color:var(--gold2);border-radius:6px;padding:3px 10px;cursor:pointer;font-weight:700}
+
+footer{text-align:center;padding:22px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+footer b{color:var(--gold)}
 </style>
 </head>
 <body>
 <header>
   <div class="hdr">
-    <div class="wordmark">🥅 <span>Goalie</span>Vault</div>
-    <nav>
-      <button class="active" onclick="goNav('dashboard',this)">Dashboard</button>
-      <button onclick="goNav('gamelog',this)">Game Log</button>
-      <button onclick="goNav('seasons',this)">Seasons</button>
-      <button onclick="goNav('addgame',this)">Add Game</button>
-      <button onclick="goNav('importexport',this)">Import / Export</button>
+    <a class="wordmark" href="#dashboard">🥅 <span>Goalie</span>Vault</a>
+    <nav id="nav">
+      <a href="#dashboard" data-panel="dashboard">Dashboard</a>
+      <a href="#games" data-panel="games">Games</a>
+      <a href="#seasons" data-panel="seasons">Seasons</a>
+      <a href="#add" data-panel="add">Add game</a>
+      <a href="#data" data-panel="data">Data &amp; settings</a>
     </nav>
-    <div id="sync-status" class="sync-status sync-ok">✓ synced</div>
+    <div id="sync" class="sync busy">loading…</div>
   </div>
 </header>
+<div id="banner" class="banner"></div>
+
 <main>
 
 <!-- DASHBOARD -->
-<div id="panel-dashboard" class="panel active">
-  <div class="sh">Career Overview</div>
-  <div class="hero-grid" id="hero"></div>
-  <div class="sh">Season Breakdown</div>
-  <div class="card">
-    <div class="card-hdr"><span class="title">All Seasons</span><span class="sub">SA=0 games excluded from stats</span></div>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>Season</th><th>Venue</th><th>GP</th><th>W</th><th>L</th><th>OTL</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th>GAA</th><th>SO</th></tr></thead>
-      <tbody id="season-tbody"></tbody>
-    </table></div>
-  </div>
-</div>
+<section id="panel-dashboard" class="panel">
+  <div class="sh">Career</div>
+  <div class="hero" id="hero"></div>
+  <div class="note" id="hero-note"></div>
 
-<!-- GAME LOG -->
-<div id="panel-gamelog" class="panel">
-  <div class="sh">Game Log</div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Save percentage by season</span><span class="sub" id="chart-sub"></span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">By rink / event</span></div>
+        <div class="tbl-wrap"><table id="venue-table"></table></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Personal bests</span></div>
+        <ul class="list" id="bests"></ul>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Last 5 games</span><a href="#games" class="sub">All games →</a></div>
+        <ul class="list" id="recent"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh">Seasons</div>
+  <div class="card">
+    <div class="tbl-wrap"><table id="season-table"></table></div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section id="panel-games" class="panel">
+  <div class="sh">Games <span class="aside" id="games-count"></span></div>
   <div class="filters">
-    <div class="fg"><label>Search</label><input type="text" id="search-box" placeholder="Opponent, season…" oninput="renderLog()"></div>
-    <div class="fg"><label>Season</label><select id="f-season" onchange="renderLog()"><option value="">All Seasons</option></select></div>
-    <div class="fg"><label>Venue</label><select id="f-venue" onchange="renderLog()"><option value="">All Venues</option></select></div>
-    <div class="fg"><label>Result</label><select id="f-result" onchange="renderLog()">
-      <option value="">All</option><option value="W">Win</option><option value="L">Loss</option><option value="OTL">OTL</option>
+    <div class="fg"><label for="q">Search</label><input type="search" id="q" placeholder="Opponent, season, notes…"></div>
+    <div class="fg"><label for="f-season">Season</label><select id="f-season"></select></div>
+    <div class="fg"><label for="f-venue">Rink / event</label><select id="f-venue"></select></div>
+    <div class="fg"><label for="f-result">Result</label><select id="f-result">
+      <option value="">All results</option><option value="W">Wins</option><option value="L">Losses</option>
+      <option value="OTL">OT/SO losses</option><option value="T">Ties</option><option value="ND">No decision</option>
     </select></div>
+    <button class="btn btn-ghost btn-sm" id="clear-filters" type="button">Clear</button>
   </div>
   <div class="card">
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>Date</th><th>Season</th><th>Venue</th><th>Div</th><th>Opponent</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th>Result</th><th>SO</th><th>Min</th><th></th></tr></thead>
-      <tbody id="log-tbody"></tbody>
-    </table></div>
+    <div class="tbl-wrap"><table id="games-table"></table></div>
   </div>
-</div>
+</section>
 
 <!-- SEASONS -->
-<div id="panel-seasons" class="panel">
-  <div class="sh">Season Detail</div>
+<section id="panel-seasons" class="panel">
+  <div class="sh">Season detail</div>
   <div class="filters">
-    <div class="fg"><label>Season</label>
-      <select id="f-detail-season" onchange="renderSeasonDetail()"><option value="">Pick a season…</option></select>
+    <div class="fg"><label for="f-detail">Season</label><select id="f-detail"></select></div>
+    <button class="btn btn-ghost btn-sm" id="rename-season" type="button">Rename season</button>
+  </div>
+  <div id="season-detail"></div>
+</section>
+
+<!-- ADD / EDIT -->
+<section id="panel-add" class="panel">
+  <div class="sh" id="form-title">Add game</div>
+  <div class="edit-flag" id="edit-flag"><span>Editing a saved game. Changes replace the saved version.</span><button class="btn btn-ghost btn-sm" type="button" id="cancel-edit">Cancel edit</button></div>
+  <div class="grid2">
+    <div class="card"><div class="card-body">
+      <form id="game-form" class="form-grid" autocomplete="off" novalidate>
+        <div class="form-section">Game</div>
+        <div class="fg"><label for="f-date">Date</label><input type="date" id="f-date"></div>
+        <div class="fg span2"><label for="f-season-in">Season</label><input type="text" id="f-season-in" list="dl-season" placeholder="e.g. Patriots Winter 2027"></div>
+        <div class="fg"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="DU, DM…"></div>
+        <div class="fg span2"><label for="f-venue-in">Rink / event</label><input type="text" id="f-venue-in" list="dl-venue" placeholder="e.g. Nytex"></div>
+        <div class="fg span2"><label for="f-opp">Opponent</label><input type="text" id="f-opp" list="dl-opp" placeholder="Team name"></div>
+
+        <div class="form-section">Final score</div>
+        <div class="fg"><label for="f-gf">Goals for</label><input type="number" id="f-gf" min="0" inputmode="numeric" placeholder="—"></div>
+        <div class="fg"><label for="f-ga">Goals against</label><input type="number" id="f-ga" min="0" inputmode="numeric" placeholder="0"><span class="hint">Every goal on the scoreboard</span></div>
+        <div class="fg"><label for="f-en">…into an empty net</label><input type="number" id="f-en" min="0" inputmode="numeric" placeholder="0"><span class="hint">Not charged to you</span></div>
+        <div class="fg"><label for="f-ot">Decided in</label><select id="f-ot"><option value="">Regulation</option><option value="OT">Overtime</option><option value="SO">Shootout</option></select></div>
+
+        <div class="form-section">Your line</div>
+        <div class="fg"><label for="f-sa">Shots on you</label><input type="number" id="f-sa" min="0" inputmode="numeric" placeholder="0"><span class="hint">Leave out empty-net shots</span></div>
+        <div class="fg"><label for="f-min">Minutes played</label><input type="text" id="f-min" inputmode="numeric" placeholder=""><span class="hint" id="min-hint">Blank = full game</span></div>
+        <div class="fg span2"><label for="f-res">Decision</label><select id="f-res">
+          <option value="auto">Auto, from the score</option><option value="W">Win</option><option value="L">Loss</option>
+          <option value="OTL">OT/SO loss</option><option value="T">Tie</option><option value="ND">No decision (split game)</option>
+        </select></div>
+        <div class="fg span4"><label for="f-notes">Notes</label><input type="text" id="f-notes" placeholder="Optional"></div>
+
+        <div class="actions span4" style="margin-top:4px">
+          <button class="btn btn-primary" type="submit" id="save-btn">Save game</button>
+          <button class="btn btn-ghost" type="button" id="clear-form">Clear</button>
+        </div>
+      </form>
+      <datalist id="dl-season"></datalist><datalist id="dl-venue"></datalist><datalist id="dl-opp"></datalist>
+    </div></div>
+    <div>
+      <div class="preview" id="preview"></div>
     </div>
   </div>
-  <div id="season-detail-content"></div>
-</div>
+</section>
 
-<!-- ADD GAME -->
-<div id="panel-addgame" class="panel">
-  <div class="sh">Add Game</div>
-  <div class="info-box">Games with <strong>0 shots against</strong> are saved but excluded from stats (scorekeeper didn't record shots).</div>
-  <div class="card">
-    <div class="card-hdr"><span class="title">New Game Entry</span></div>
-    <div class="form-grid">
-      <div class="fgroup"><label>Date</label><input type="date" id="f-date"></div>
-      <div class="fgroup"><label>Season</label><input type="text" id="f-season-add" placeholder="e.g. Winter 2025" list="season-dl"><datalist id="season-dl"></datalist></div>
-      <div class="fgroup"><label>Venue</label><input type="text" id="f-venue-add" placeholder="e.g. Nytex" list="venue-dl"><datalist id="venue-dl"></datalist></div>
-      <div class="fgroup"><label>Division</label><input type="text" id="f-div" placeholder="DU, DM, CL…"></div>
-      <div class="fgroup"><label>Opponent</label><input type="text" id="f-opp" placeholder="Team name"></div>
-      <div class="fgroup"><label>Goals For</label><input type="number" id="f-gf" min="0" placeholder="0"></div>
-      <div class="fgroup"><label>Shots Against</label><input type="number" id="f-sa" min="0" placeholder="0"></div>
-      <div class="fgroup"><label>Goals Against</label><input type="number" id="f-ga" min="0" placeholder="0"></div>
-      <div class="fgroup"><label>Empty Net GA</label><input type="number" id="f-en" min="0" placeholder="0"></div>
-      <div class="fgroup"><label>Result</label><select id="f-res"><option value="W">Win</option><option value="L">Loss</option><option value="OTL">OT/SO Loss</option></select></div>
-      <div class="fgroup"><label>OT/SO?</label><select id="f-ot"><option value="">No</option><option value="OT">OT</option><option value="SO">SO</option></select></div>
-      <div class="fgroup"><label>Notes</label><input type="text" id="f-notes" placeholder="Optional"></div>
+<!-- DATA & SETTINGS -->
+<section id="panel-data" class="panel">
+  <div class="sh">Data &amp; settings</div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Stat settings</span></div>
+        <div class="card-body">
+          <form id="settings-form" class="form-grid" novalidate>
+            <div class="fg span2"><label for="s-basis">Goals-against average</label>
+              <select id="s-basis"><option value="per60">Per 60 minutes (standard)</option><option value="pergame">Per game played</option></select>
+              <span class="hint">Per 60 is the NHL formula: goals × 60 ÷ minutes. It evens out leagues with different game lengths.</span></div>
+            <div class="fg span2"><label for="s-min">Default game length (minutes)</label>
+              <input type="number" id="s-min" min="1" max="200">
+              <span class="hint">Used for any game with no minutes recorded.</span></div>
+            <div class="actions span4"><button class="btn btn-primary btn-sm" type="submit">Save settings</button></div>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Export</span><span class="sub">Your full game history</span></div>
+        <div class="card-body actions">
+          <button class="btn btn-primary btn-sm" type="button" id="export-json">Download games.json</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="export-csv">Download CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Import JSON</span><span class="sub">Merges, skipping games you already have</span></div>
+        <div class="card-body">
+          <div class="actions"><input type="file" id="import-file" accept=".json,application/json"><button class="btn btn-primary btn-sm" type="button" id="import-btn">Import</button></div>
+          <p class="note" style="margin:10px 0 0">A game counts as a duplicate when date, season, opponent, shots and goals against all match.</p>
+          <p class="note" id="import-report" style="margin:6px 0 0"></p>
+        </div>
+      </div>
     </div>
-    <div class="form-actions">
-      <button class="btn btn-primary" onclick="addGame()">Save Game</button>
-      <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
-      <span id="add-fb" class="feedback" style="display:none"></span>
+    <div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Backups</span><span class="sub">A copy is saved before every change</span></div>
+        <div class="tbl-wrap" style="max-height:340px;overflow:auto"><table id="backups-table"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">Danger zone</span></div>
+        <div class="card-body actions">
+          <button class="btn btn-danger btn-sm" type="button" id="delete-all">Delete all games</button>
+          <span class="note" style="margin:0">You can bring them back from Backups.</span>
+        </div>
+      </div>
     </div>
   </div>
-</div>
-
-<!-- IMPORT / EXPORT -->
-<div id="panel-importexport" class="panel">
-  <div class="sh">Import / Export</div>
-
-  <div class="card" style="margin-bottom:16px">
-    <div class="card-hdr"><span class="title">Export</span><span class="sub">Download your full game history as JSON</span></div>
-    <div class="form-actions" style="padding:18px">
-      <button class="btn btn-primary" onclick="exportJSON()">⬇ Download games.json</button>
-      <button class="btn btn-ghost" onclick="exportCSV()">⬇ Download CSV</button>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:16px">
-    <div class="card-hdr"><span class="title">Import JSON</span><span class="sub">Load from a games.json file — merges and deduplicates</span></div>
-    <div class="import-area">
-      <input type="file" id="import-file" accept=".json">
-      <button class="btn btn-primary" onclick="importJSON()">Import</button>
-      <span id="import-fb" class="feedback" style="display:none"></span>
-    </div>
-    <div style="padding:0 18px 16px;font-size:12px;color:var(--muted);line-height:1.6">
-      Deduplication is based on <strong>date + opponent + shots against</strong>. Games already in the database won't be added twice.
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-hdr"><span class="title">Danger Zone</span></div>
-    <div class="form-actions" style="padding:18px">
-      <button class="btn btn-danger" onclick="clearAll()">🗑 Delete All Games</button>
-      <span style="font-size:12px;color:var(--muted)">This cannot be undone.</span>
-    </div>
-  </div>
-</div>
+</section>
 
 </main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"><span id="toast-msg"></span><button type="button" id="toast-btn" hidden></button></div>
+
 <script>
-// ── STATE ────────────────────────────────────────────────────────────────────
+'use strict';
+const APP_VERSION = '2.0.0';
+
+// ── Small helpers ────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const int = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : 0; };
+const intOrNull = v => (v === '' || v === null || v === undefined) ? null : (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : null);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const fmtSvp = v => v == null ? '—' : (v >= 1 ? '1.000' : v.toFixed(3).replace(/^0/, ''));
+const fmtGaa = v => v == null ? '—' : v.toFixed(2);
+const fmtDate = d => d || '—';
+const fmtMin = m => m == null ? '' : `${Math.floor(m)}:${String(Math.round((m - Math.floor(m)) * 60)).padStart(2, '0')}`;
+const OT_LABEL = { OT: 'OT', SO: 'shootout' };
+const RESULT_LABEL = { W:'W', L:'L', OTL:'OTL', T:'T', ND:'ND', '?':'—' };
+
+// ── State ────────────────────────────────────────────────────────────────────
 let games = [];
-let saving = false;
-function uid() { return Math.random().toString(36).slice(2,10); }
+let settings = { gaa_basis: 'per60', default_minutes: 60 };
+let editingId = null;
+let formIsEdit = false;
+let sort = { key: 'date', dir: -1 };
 
-function syncStatus(state, msg) {
-  const el = document.getElementById('sync-status');
-  el.className = 'sync-status sync-' + state;
-  el.textContent = msg;
-}
-
-// ── API ──────────────────────────────────────────────────────────────────────
-async function apiLoad() {
-  syncStatus('busy', '⟳ loading…');
-  try {
-    const r = await fetch('/api/games');
-    if (!r.ok) throw new Error(r.status);
-    games = await r.json();
-    syncStatus('ok', `✓ synced (${games.length} games)`);
-  } catch(e) {
-    syncStatus('err', '✗ API error');
-    console.error('Load failed:', e);
+// ── API (requests run one at a time, in order) ───────────────────────────────
+let queue = Promise.resolve();
+function syncState(state, msg) { const el = $('sync'); el.className = 'sync ' + state; el.textContent = msg; }
+async function http(method, url, body) {
+  const r = await fetch(url, { method, headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
+  let data = null; try { data = await r.json(); } catch {}
+  if (!r.ok) {
+    let msg = `HTTP ${r.status}`;
+    if (data?.detail) msg = Array.isArray(data.detail) ? data.detail.map(d => d.msg).join('; ') : data.detail;
+    throw new Error(msg);
   }
+  return data;
 }
-
-async function apiSave() {
-  if (saving) return;
-  saving = true;
-  syncStatus('busy', '⟳ saving…');
-  try {
-    const r = await fetch('/api/games', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify(games)
-    });
-    if (!r.ok) throw new Error(r.status);
-    syncStatus('ok', `✓ saved (${games.length} games)`);
-  } catch(e) {
-    syncStatus('err', '✗ save failed');
-    console.error('Save failed:', e);
-  } finally { saving = false; }
-}
-
-// ── SEASON SORT ───────────────────────────────────────────────────────────────
-const SEASON_ORDER = ['Winter','Spring','Summer','Fall'];
-function seasonOrder(name) {
-  // Extract year and season word from any format e.g. "Patriots Winter 2023", "Warriors Fall 2024"
-  const yearMatch = name.match(/(\d{4})/);
-  const year = yearMatch ? parseInt(yearMatch[1]) : 9999;
-  const idx = SEASON_ORDER.findIndex(s => name.includes(s));
-  return year * 10 + (idx >= 0 ? idx : 5);
-}
-
-// ── STATS ────────────────────────────────────────────────────────────────────
-const valid = list => list.filter(g => (g.sa||0) > 0);
-
-function seasonStats(list) {
-  const map = {};
-  for (const g of valid(list)) {
-    const k = g.season + '|' + g.venue;
-    if (!map[k]) map[k] = {season:g.season,venue:g.venue,gp:0,w:0,l:0,otl:0,sa:0,ga:0,en:0,so:0};
-    const s = map[k];
-    s.gp++; s.sa+=g.sa||0; s.ga+=g.ga||0; s.en+=g.en||0;
-    if(g.result==='W')s.w++; else if(g.result==='L')s.l++; else if(g.result==='OTL')s.otl++;
-    if((g.ga||0)-(g.en||0)===0) s.so++;
-  }
-  return Object.values(map).sort((a,b)=>seasonOrder(a.season)-seasonOrder(b.season));
-}
-
-function careerTotals(list) {
-  const vg = valid(list);
-  const sa=vg.reduce((t,g)=>t+(g.sa||0),0), ga=vg.reduce((t,g)=>t+(g.ga||0),0);
-  const en=vg.reduce((t,g)=>t+(g.en||0),0);
-  const adjGA = ga - en;
-  return {
-    gp:vg.length, w:vg.filter(g=>g.result==='W').length,
-    l:vg.filter(g=>g.result==='L').length, otl:vg.filter(g=>g.result==='OTL').length,
-    sa, ga:adjGA, sv:sa-adjGA, svp:sa>0?(sa-adjGA)/sa:0, en,
-    gaa:vg.length>0?adjGA/vg.length:0, so:vg.filter(g=>(g.ga||0)-(g.en||0)===0).length
+function api(method, url, body) {
+  const run = async () => {
+    syncState('busy', 'saving…');
+    try { const d = await http(method, url, body); syncState('ok', `✓ saved · ${games.length} games`); return d; }
+    catch (e) { syncState('err', '✗ not saved'); throw e; }
   };
+  const p = queue.then(run, run);
+  queue = p.catch(() => {});
+  return p;
+}
+async function reload() {
+  syncState('busy', 'loading…');
+  try {
+    [games, settings] = await Promise.all([http('GET', '/api/games'), http('GET', '/api/settings')]);
+    syncState('ok', `✓ synced · ${games.length} games`);
+  } catch (e) {
+    syncState('err', '✗ can’t reach server');
+    toast('Couldn’t load your games: ' + e.message, { err: true });
+  }
 }
 
-function svpCls(p) { return p>=0.91?'svp-good':p>=0.88?'svp-ok':'svp-bad'; }
+// ── Stats ────────────────────────────────────────────────────────────────────
+// ga = every goal against on the scoreboard; en = how many were empty-net.
+// The goalie is charged with ga − en. SA is shots on the goalie.
+function minutesOf(g) {
+  const s = String(g.mp ?? '').trim();
+  if (!s) return null;
+  let m;
+  if (s.includes(':')) { const [a, b] = s.split(':'); m = (parseInt(a, 10) || 0) + (parseInt(b, 10) || 0) / 60; }
+  else m = parseFloat(s);
+  return Number.isFinite(m) && m > 0 ? m : null;
+}
+function lineOf(g) {
+  const sa = int(g.sa), ga = int(g.ga), en = Math.min(int(g.en), ga);
+  const gga = ga - en;
+  return { sa, ga: gga, totalGA: ga, en, sv: Math.max(sa - gga, 0), svp: sa > 0 ? Math.max(sa - gga, 0) / sa : null, min: minutesOf(g) };
+}
+const counts = g => int(g.sa) > 0;               // no shot data → left out of stats
+const isShutout = g => counts(g) && int(g.ga) === 0 && g.result !== 'ND';
 
-function gameRowFull(g, showDel=true) {
-  const sa=g.sa||0, ga=(g.ga||0)-(g.en||0);
-  const sv=sa>0?sa-ga:'—', svp=sa>0?((sa-ga)/sa*100).toFixed(1)+'%':'—';
-  const svCls=sa>0?svpCls((sa-ga)/sa):'';
-  const rCls=g.result==='W'?'W':g.result==='L'?'L':'OTL';
-  const so=sa>0&&ga===0?'<span class="so-badge">SO</span>':'';
-  const del=showDel?`<button class="del" onclick="delGame('${g.id}')" title="Delete">✕</button>`:'';
-  return `<tr>
-    <td style="font-family:'DM Mono',monospace;font-size:12px">${g.date||'—'}</td>
-    <td style="font-size:12px">${g.season}</td>
-    <td>${g.venue}</td><td>${g.div||''}</td>
-    <td>${g.opponent}</td>
-    <td>${sa>0?sa:'<span style="color:#ccc">0</span>'}</td>
-    <td>${ga}</td><td>${sv}</td>
-    <td class="${svCls}">${svp}</td>
-    <td class="${rCls}">${g.result}${g.ot?' ('+g.ot+')':''}</td>
-    <td>${so}</td>
-    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">${g.mp||''}</td>
-    <td>${del}</td>
-  </tr>`;
+function aggregate(list) {
+  const vg = list.filter(counts);
+  const a = { gp: vg.length, w: 0, l: 0, otl: 0, t: 0, nd: 0, sa: 0, ga: 0, en: 0, sv: 0, so: 0, min: 0, missing: list.length - vg.length };
+  for (const g of vg) {
+    const x = lineOf(g);
+    a.sa += x.sa; a.ga += x.ga; a.en += x.en; a.sv += x.sv;
+    a.min += x.min ?? settings.default_minutes;
+    if (g.result === 'W') a.w++; else if (g.result === 'L') a.l++; else if (g.result === 'OTL') a.otl++;
+    else if (g.result === 'T') a.t++; else if (g.result === 'ND') a.nd++;
+    if (isShutout(g)) a.so++;
+  }
+  a.svp = a.sa > 0 ? a.sv / a.sa : null;
+  a.gaa = a.gp === 0 ? null : settings.gaa_basis === 'pergame' ? a.ga / a.gp : (a.min > 0 ? a.ga * 60 / a.min : null);
+  const dec = a.w + a.l + a.otl + a.t;
+  a.winPct = dec ? (a.w + a.t / 2) / dec : null;
+  return a;
+}
+const record = a => [a.w, a.l, a.otl].join('–') + (a.t ? '–' + a.t : '');
+
+// Seasons are ordered by their earliest game date. Undated seasons fall back
+// to the year and season word in the name (Winter, Spring, Summer, Fall).
+const SEASON_MONTH = { winter: '01', spring: '04', summer: '06', fall: '09', autumn: '09' };
+let seasonStartCache = new Map();
+function buildSeasonStarts() {
+  seasonStartCache = new Map();
+  for (const g of games) {
+    if (!g.date) continue;
+    const cur = seasonStartCache.get(g.season);
+    if (!cur || g.date < cur) seasonStartCache.set(g.season, g.date);
+  }
+}
+function seasonStart(name) {
+  if (seasonStartCache.has(name)) return seasonStartCache.get(name);
+  const y = (String(name).match(/(19|20)\d{2}/) || [])[0];
+  const w = Object.keys(SEASON_MONTH).find(k => String(name).toLowerCase().includes(k));
+  return y ? `${y}-${w ? SEASON_MONTH[w] : '12'}-00` : '9999';
+}
+const seasonsSorted = () => [...new Set(games.map(g => g.season))].sort((a, b) => seasonStart(a).localeCompare(seasonStart(b)) || a.localeCompare(b));
+const effDate = g => g.date || seasonStart(g.season);
+const chrono = (a, b) => effDate(a).localeCompare(effDate(b));
+
+// ── Routing ──────────────────────────────────────────────────────────────────
+const PANELS = ['dashboard', 'games', 'seasons', 'add', 'data'];
+function route() {
+  const p = (location.hash.slice(1) || 'dashboard').split('?')[0];
+  const panel = PANELS.includes(p) ? p : 'dashboard';
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + panel));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.panel === panel));
+  if (panel === 'add' && !editingId && formIsEdit) startNewGame(false);
+  if (panel === 'data') renderBackups();
+  renderPanel(panel);
+}
+function renderPanel(p) {
+  if (p === 'dashboard') renderDashboard();
+  else if (p === 'games') renderGames();
+  else if (p === 'seasons') renderSeasonDetail();
+  else if (p === 'add') renderPreview();
+  else if (p === 'data') renderSettings();
+}
+function refresh() {
+  buildSeasonStarts();
+  if (!$('sync').classList.contains('err') && !$('sync').classList.contains('busy')) syncState('ok', `✓ saved · ${games.length} games`);
+  fillPickers();
+  renderPanel((location.hash.slice(1) || 'dashboard').split('?')[0]);
 }
 
-function gameRowShort(g) {
-  const sa=g.sa||0, ga=(g.ga||0)-(g.en||0);
-  const sv=sa>0?sa-ga:'—', svp=sa>0?((sa-ga)/sa*100).toFixed(1)+'%':'—';
-  const rCls=g.result==='W'?'W':g.result==='L'?'L':'OTL';
-  const so=sa>0&&ga===0?'<span class="so-badge">SO</span>':'';
-  return `<tr>
-    <td style="font-family:'DM Mono',monospace;font-size:12px">${g.date||'—'}</td>
-    <td>${g.opponent}</td><td>${g.div||''}</td>
-    <td>${sa>0?sa:'<span style="color:#ccc">0</span>'}</td><td>${ga}</td>
-    <td>${sv}</td><td class="${sa>0?svpCls((sa-ga)/sa):''}">${svp}</td>
-    <td class="${rCls}">${g.result}${g.ot?' ('+g.ot+')':''}</td>
-    <td>${so}</td>
-    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">${g.mp||''}</td>
-  </tr>`;
-}
-
-// ── DASHBOARD ────────────────────────────────────────────────────────────────
+// ── Dashboard ────────────────────────────────────────────────────────────────
 function renderDashboard() {
-  const c = careerTotals(games);
-  document.getElementById('hero').innerHTML = games.length === 0
-    ? `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:14px">
-        No games yet. <a href="#" onclick="goNav('addgame',document.querySelectorAll('nav button')[3])">Add your first game</a> or 
-        <a href="#" onclick="goNav('importexport',document.querySelectorAll('nav button')[4])">import a file</a>.
-       </div>`
-    : [['GP',c.gp],['W',c.w],['L',c.l],['OTL',c.otl],
-       ['SA',c.sa.toLocaleString()],['GA',c.ga],['SV',c.sv.toLocaleString()],
-       ['SV%',(c.svp*100).toFixed(1)+'%'],['GAA',c.gaa.toFixed(2)],['SO',c.so]]
-      .map(([l,v],i)=>`<div class="hero-card${i>=6&&i<=7?' hi':''}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  const a = aggregate(games);
+  if (!games.length) {
+    $('hero').innerHTML = `<div class="card" style="grid-column:1/-1"><div class="empty">No games yet. <a href="#add">Add your first game</a> or <a href="#data">import a games.json file</a>.</div></div>`;
+    ['hero-note', 'chart-sub'].forEach(id => $(id).textContent = '');
+    $('chart').innerHTML = '<div class="empty">Seasons will chart here.</div>';
+    ['venue-table', 'season-table'].forEach(id => $(id).innerHTML = '');
+    $('bests').innerHTML = $('recent').innerHTML = '<li class="empty">—</li>';
+    return;
+  }
+  $('hero').innerHTML = `
+    <div class="big"><div class="l">Save %</div><div class="v">${fmtSvp(a.svp)}</div><div class="s">${a.sv.toLocaleString()} saves on ${a.sa.toLocaleString()} shots</div></div>
+    <div class="big"><div class="l">GAA</div><div class="v">${fmtGaa(a.gaa)}</div><div class="s">${settings.gaa_basis === 'pergame' ? 'per game' : 'per 60 minutes'}</div></div>
+    <div class="big"><div class="l">Record</div><div class="v">${record(a)}</div><div class="s">W–L–OTL${a.t ? '–T' : ''}${a.winPct != null ? ' · ' + Math.round(a.winPct * 100) + '% wins' : ''}</div></div>
+    <div class="minis">
+      ${[['GP', a.gp], ['Shots', a.sa.toLocaleString()], ['Saves', a.sv.toLocaleString()], ['Goals against', a.ga], ['Shutouts', a.so], ['Empty-net GA', a.en]]
+        .map(([l, v]) => `<div class="mini"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}
+    </div>`;
+  const bits = [];
+  if (a.missing) bits.push(`${a.missing} game${a.missing > 1 ? 's' : ''} with no shot data ${a.missing > 1 ? 'aren’t' : 'isn’t'} counted`);
+  if (a.en) bits.push(`${a.en} empty-net goal${a.en > 1 ? 's' : ''} not charged to you`);
+  $('hero-note').textContent = bits.join(' · ');
 
-  const seasons = seasonStats(games);
-  let tSA=0,tGA=0,tGP=0,tW=0,tL=0,tOTL=0,tSO=0;
-  const rows = seasons.map(s=>{
-    tSA+=s.sa;tGA+=s.ga;tGP+=s.gp;tW+=s.w;tL+=s.l;tOTL+=s.otl;tSO+=s.so;
-    const adjGA=s.ga-s.en, sv=s.sa-adjGA, svp=s.sa>0?(s.sa-adjGA)/s.sa:0, gaa=s.gp>0?(adjGA/s.gp).toFixed(2):'—';
-    return `<tr>
-      <td>${s.season}</td><td>${s.venue}</td><td>${s.gp}</td>
-      <td class="W">${s.w}</td><td class="L">${s.l}</td><td class="OTL">${s.otl}</td>
-      <td>${s.sa}</td><td>${adjGA}</td><td>${sv}</td>
-      <td class="${svpCls(svp)}">${s.sa>0?(svp*100).toFixed(1)+'%':'—'}</td>
-      <td>${gaa}</td><td>${s.so}</td>
+  renderChart();
+  renderVenueTable();
+  renderBests();
+  renderRecent();
+  $('season-table').innerHTML = seasonTableHTML();
+}
+
+const STAT_HEAD = `<th>GP</th><th>Record</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th>GAA</th><th>SO</th>`;
+const statCells = a => `<td>${a.gp}</td><td>${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td><b>${fmtSvp(a.svp)}</b></td><td>${fmtGaa(a.gaa)}</td><td>${a.so}</td>`;
+
+function seasonTableHTML() {
+  const rows = seasonsSorted().map(s => {
+    const list = games.filter(g => g.season === s), a = aggregate(list);
+    const venues = [...new Set(list.map(g => g.venue).filter(Boolean))].join(', ');
+    return `<tr class="${a.gp ? '' : 'dim'}"><td class="l"><a href="#seasons" data-season="${esc(s)}">${esc(s)}</a></td><td class="l">${esc(venues)}</td>${statCells(a)}</tr>`;
+  }).join('');
+  return `<thead><tr><th class="l">Season</th><th class="l">Rink / event</th>${STAT_HEAD}</tr></thead>
+    <tbody>${rows}<tr class="tot"><td class="l">Career</td><td></td>${statCells(aggregate(games))}</tr></tbody>`;
+}
+
+function renderVenueTable() {
+  const venues = [...new Set(games.map(g => g.venue || '—'))];
+  const rows = venues.map(v => ({ v, a: aggregate(games.filter(g => (g.venue || '—') === v)) }))
+    .sort((x, y) => y.a.gp - x.a.gp)
+    .map(({ v, a }) => `<tr><td class="l">${esc(v)}</td>${statCells(a)}</tr>`).join('');
+  $('venue-table').innerHTML = `<thead><tr><th class="l">Rink / event</th>${STAT_HEAD}</tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderBests() {
+  const vg = games.filter(counts);
+  const items = [];
+  const top = (arr, f) => arr.reduce((b, g) => (b == null || f(g) > f(b) ? g : b), null);
+  const label = g => `vs ${esc(g.opponent)}<small>${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</small>`;
+  const ms = top(vg, g => lineOf(g).sv);
+  if (ms) items.push(['Most saves in a game', `${lineOf(ms).sv} saves ${label(ms)}`]);
+  const big = vg.filter(g => int(g.sa) >= 20);
+  const bs = top(big, g => lineOf(g).svp + int(g.sa) / 1e6);
+  if (bs) items.push(['Best save % (20+ shots)', `${fmtSvp(lineOf(bs).svp)} ${label(bs)}`]);
+  const so = vg.filter(isShutout).sort(chrono);
+  items.push(['Shutouts', so.length ? `${so.length}<small>last: vs ${esc(so.at(-1).opponent)}${so.at(-1).date ? ', ' + esc(so.at(-1).date) : ''}</small>` : '0']);
+  const seas = seasonsSorted().map(s => ({ s, a: aggregate(games.filter(g => g.season === s)) })).filter(x => x.a.gp >= 5);
+  const bsv = top(seas, x => x.a.svp ?? -1);
+  if (bsv) items.push(['Best season save % (5+ GP)', `${fmtSvp(bsv.a.svp)}<small>${esc(bsv.s)}</small>`]);
+  const bga = top(seas, x => -(x.a.gaa ?? 99));
+  if (bga) items.push(['Best season GAA (5+ GP)', `${fmtGaa(bga.a.gaa)}<small>${esc(bga.s)}</small>`]);
+  let run = 0, best = 0;
+  for (const g of vg.slice().sort(chrono)) { if (g.result === 'W') { run++; best = Math.max(best, run); } else if (g.result !== 'ND') run = 0; }
+  items.push(['Longest win streak', String(best)]);
+  $('bests').innerHTML = items.map(([k, v]) => `<li><span class="k">${k}</span><span class="val">${v}</span></li>`).join('');
+}
+
+function renderRecent() {
+  const last = games.slice().sort((a, b) => chrono(b, a)).slice(0, 5);
+  $('recent').innerHTML = last.map(g => {
+    const x = lineOf(g);
+    return `<li><span><span class="res ${esc(g.result)}">${RESULT_LABEL[g.result] ?? '—'}</span> vs ${esc(g.opponent)}<br><span class="k">${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</span></span>
+      <span class="val">${counts(g) ? `${x.sv}/${x.sa}<small>${fmtSvp(x.svp)}</small>` : '<span class="tag ns">no shots</span>'}</span></li>`;
+  }).join('');
+}
+
+// Single-series dot-and-line chart: SV% per season, career average as a reference line.
+function renderChart() {
+  const pts = seasonsSorted().map(s => ({ s, a: aggregate(games.filter(g => g.season === s)) })).filter(p => p.a.gp > 0);
+  const career = aggregate(games).svp;
+  $('chart-sub').textContent = career != null ? `Career ${fmtSvp(career)}` : '';
+  if (pts.length < 2) { $('chart').innerHTML = '<div class="empty">Needs at least two seasons with shot data.</div>'; return; }
+  const W = 640, H = 230, L = 44, R = 14, T = 14, B = 34;
+  const vals = pts.map(p => p.a.svp);
+  let lo = Math.floor((Math.min(...vals, career) - 0.01) * 50) / 50, hi = Math.ceil((Math.max(...vals, career) + 0.005) * 50) / 50;
+  lo = Math.max(0, lo); hi = Math.min(1, Math.max(hi, lo + 0.04));
+  const x = i => L + (pts.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (pts.length - 1));
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ticks = []; for (let v = lo; v <= hi + 1e-9; v += (hi - lo) / 4) ticks.push(v);
+  const short = s => s.replace(/\b(Winter|Spring|Summer|Fall)\b/i, m => m.slice(0, 2)).replace(/\b(19|20)(\d{2})\b/, "'$2").replace(/^(Patriots|Warriors)\s/i, '');
+  const every = Math.ceil(pts.length / 9);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.a.svp).toFixed(1)}`).join('');
+  $('chart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Save percentage by season">
+      <g class="grid">${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`).join('')}</g>
+      <g class="axis">${ticks.map(v => `<text x="${L - 8}" y="${y(v) + 3.5}" text-anchor="end">${fmtSvp(v)}</text>`).join('')}
+        ${pts.map((p, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 12}" text-anchor="middle">${esc(short(p.s))}</text>`).join('')}</g>
+      <line x1="${L}" x2="${W - R}" y1="${y(career)}" y2="${y(career)}" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${W - R}" y="${y(career) - 6}" text-anchor="end" font-size="10.5" font-family="DM Mono,monospace" fill="#8a5300">career ${fmtSvp(career)}</text>
+      <path d="${path}" fill="none" stroke="var(--data)" stroke-width="2" stroke-linejoin="round"/>
+      ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.a.svp)}" r="4.5" fill="var(--data)" stroke="#fff" stroke-width="2"/>
+        <rect class="hit" data-i="${i}" x="${x(i) - 16}" y="${T}" width="32" height="${H - T - B}" fill="transparent"/>`).join('')}
+    </svg><div class="tip" id="tip"></div>`;
+  const tip = $('tip'), svg = $('chart').querySelector('svg');
+  svg.addEventListener('mousemove', e => {
+    const r = e.target.closest('.hit'); if (!r) { tip.style.opacity = 0; return; }
+    const p = pts[+r.dataset.i], box = svg.getBoundingClientRect(), scale = box.width / W;
+    tip.innerHTML = `${esc(p.s)}<br><b>${fmtSvp(p.a.svp)}</b> · ${p.a.gp} GP · ${p.a.sa} shots · GAA ${fmtGaa(p.a.gaa)}`;
+    tip.style.left = (x(+r.dataset.i) * scale + 12) + 'px';
+    tip.style.top = (y(p.a.svp) * scale + 8) + 'px';
+    tip.style.opacity = 1;
+  });
+  svg.addEventListener('mouseleave', () => tip.style.opacity = 0);
+}
+
+// ── Games list ───────────────────────────────────────────────────────────────
+const COLS = [
+  ['date', 'Date', 'l', g => effDate(g)],
+  ['season', 'Season', 'l', g => seasonStart(g.season) + g.season],
+  ['venue', 'Rink', 'l', g => (g.venue || '').toLowerCase()],
+  ['opponent', 'Opponent', 'l', g => (g.opponent || '').toLowerCase()],
+  ['result', 'Result', 'l', g => g.result],
+  ['sa', 'SA', '', g => int(g.sa)],
+  ['ga', 'GA', '', g => lineOf(g).ga],
+  ['sv', 'SV', '', g => lineOf(g).sv],
+  ['svp', 'SV%', '', g => lineOf(g).svp ?? -1],
+  ['min', 'Min', '', g => lineOf(g).min ?? -1],
+];
+function filteredGames() {
+  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fv = $('f-venue').value, fr = $('f-result').value;
+  return games.filter(g =>
+    (!fs || g.season === fs) && (!fv || (g.venue || '') === fv) && (!fr || g.result === fr) &&
+    (!q || [g.opponent, g.season, g.notes, g.div, g.venue].some(v => String(v || '').toLowerCase().includes(q))));
+}
+function renderGames() {
+  const col = COLS.find(c => c[0] === sort.key) || COLS[0];
+  const list = filteredGames().sort((a, b) => {
+    const va = col[3](a), vb = col[3](b);
+    return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir || chrono(b, a);
+  });
+  $('games-count').textContent = `${list.length} of ${games.length}`;
+  const head = COLS.map(([k, label, cls]) => `<th class="sortable ${cls}" data-sort="${k}">${label}${sort.key === k ? `<span class="arrow">${sort.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('') + '<th></th>';
+  const rows = list.map(g => {
+    const x = lineOf(g), c = counts(g);
+    return `<tr class="${c ? '' : 'dim'}">
+      <td class="l mono">${esc(fmtDate(g.date))}</td>
+      <td class="l">${esc(g.season)}</td>
+      <td class="l">${esc(g.venue)}${g.div ? ` <span class="k mono" style="color:var(--faint)">${esc(g.div)}</span>` : ''}</td>
+      <td class="l">${esc(g.opponent)}</td>
+      <td class="l"><span class="res ${esc(g.result)}">${RESULT_LABEL[g.result] ?? '—'}</span>${g.ot ? ` <span style="color:var(--muted);font-size:12px">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}</td>
+      <td>${c ? x.sa : '<span class="tag ns">no shots</span>'}</td>
+      <td>${x.ga}${x.en ? `<span class="tag en" title="${x.en} empty-net goal${x.en > 1 ? 's' : ''}, not charged">+${x.en} EN</span>` : ''}</td>
+      <td>${c ? x.sv : ''}</td>
+      <td><b>${c ? fmtSvp(x.svp) : ''}</b></td>
+      <td class="mono">${fmtMin(x.min)}</td>
+      <td><div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit" aria-label="Edit game">✎</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete" aria-label="Delete game">✕</button></div></td>
     </tr>`;
   }).join('');
-  const tEN=seasons.reduce((t,s)=>t+(s.en||0),0), tAdjGA=tGA-tEN;
-  const tSvp=tSA>0?(tSA-tAdjGA)/tSA:0, tGaa=tGP>0?(tAdjGA/tGP).toFixed(2):'—';
-  document.getElementById('season-tbody').innerHTML = rows.length
-    ? rows + `<tr class="tot"><td>CAREER TOTAL</td><td>All</td><td>${tGP}</td>
-        <td>${tW}</td><td>${tL}</td><td>${tOTL}</td>
-        <td>${tSA}</td><td>${tAdjGA}</td><td>${tSA-tAdjGA}</td>
-        <td class="${svpCls(tSvp)}">${(tSvp*100).toFixed(1)}%</td>
-        <td>${tGaa}</td><td>${tSO}</td></tr>`
-    : `<tr><td colspan="12" class="empty">No games yet.</td></tr>`;
+  const a = aggregate(list);
+  const tot = list.length ? `<tr class="tot"><td class="l" colspan="4">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td><td></td></tr>` : '';
+  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
 }
 
-// ── GAME LOG ─────────────────────────────────────────────────────────────────
-function renderLog() {
-  const sf=document.getElementById('f-season').value;
-  const vf=document.getElementById('f-venue').value;
-  const rf=document.getElementById('f-result').value;
-  const qf=document.getElementById('search-box').value.toLowerCase();
-  let list=[...games].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  if(sf) list=list.filter(g=>g.season===sf);
-  if(vf) list=list.filter(g=>g.venue===vf);
-  if(rf) list=list.filter(g=>g.result===rf);
-  if(qf) list=list.filter(g=>(g.opponent||'').toLowerCase().includes(qf)||(g.season||'').toLowerCase().includes(qf));
-  document.getElementById('log-tbody').innerHTML = list.length
-    ? list.map(g=>gameRowFull(g)).join('')
-    : `<tr><td colspan="13" class="empty">No games found.</td></tr>`;
-}
-
-// ── SEASON DETAIL ─────────────────────────────────────────────────────────────
+// ── Season detail ────────────────────────────────────────────────────────────
 function renderSeasonDetail() {
-  const s=document.getElementById('f-detail-season').value;
-  const el=document.getElementById('season-detail-content');
-  if(!s){el.innerHTML='';return;}
-  const list=games.filter(g=>g.season===s).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  const vg=list.filter(g=>(g.sa||0)>0);
-  const sa=vg.reduce((t,g)=>t+(g.sa||0),0), ga=vg.reduce((t,g)=>t+(g.ga||0),0);
-  const en=vg.reduce((t,g)=>t+(g.en||0),0);
-  const adjGA=ga-en, adjSV=sa-adjGA;
-  const svp=sa>0?adjSV/sa:0, gaa=vg.length>0?(adjGA/vg.length).toFixed(2):'—';
-  const w=vg.filter(g=>g.result==='W').length, l=vg.filter(g=>g.result==='L').length, otl=vg.filter(g=>g.result==='OTL').length;
-  el.innerHTML=`
-    <div class="hero-grid" style="grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin-bottom:20px">
-      ${[['GP',vg.length],['W',w],['L',l],['OTL',otl],['SA',sa],['GA',adjGA],
-         ['SV',adjSV],['SV%',(svp*100).toFixed(1)+'%'],['GAA',gaa],['SO',vg.filter(g=>(g.ga||0)-(g.en||0)===0).length]]
-        .map(([lb,v])=>`<div class="hero-card"><div class="v">${v}</div><div class="l">${lb}</div></div>`).join('')}
+  const s = $('f-detail').value, el = $('season-detail');
+  if (!s) { el.innerHTML = '<div class="card"><div class="empty">No seasons yet.</div></div>'; return; }
+  const list = games.filter(g => g.season === s).sort(chrono), a = aggregate(list);
+  el.innerHTML = `
+    <div class="hero" style="grid-template-columns:repeat(3,1fr)">
+      <div class="big"><div class="l">Save %</div><div class="v">${fmtSvp(a.svp)}</div><div class="s">${a.sv} saves on ${a.sa} shots</div></div>
+      <div class="big"><div class="l">GAA</div><div class="v">${fmtGaa(a.gaa)}</div><div class="s">${a.ga} goals against${a.en ? ` (+${a.en} empty-net)` : ''}</div></div>
+      <div class="big"><div class="l">Record</div><div class="v">${record(a)}</div><div class="s">${a.gp} GP · ${a.so} SO${a.missing ? ` · ${a.missing} without shots` : ''}</div></div>
     </div>
-    <div class="card">
-      <div class="card-hdr"><span class="title">${s}</span><span class="sub">${list.length} games total, ${vg.length} with shots recorded</span></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Date</th><th>Opponent</th><th>Div</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th>Result</th><th>SO</th><th>Min</th></tr></thead>
-        <tbody>${list.map(g=>gameRowShort(g)).join('')}</tbody>
-      </table></div>
-    </div>`;
+    <div class="card" style="margin-top:12px"><div class="tbl-wrap"><table>
+      <thead><tr><th class="l">Date</th><th class="l">Opponent</th><th class="l">Result</th><th>SA</th><th>GA</th><th>SV</th><th>SV%</th><th>Min</th><th></th></tr></thead>
+      <tbody>${list.map(g => { const x = lineOf(g), c = counts(g); return `<tr class="${c ? '' : 'dim'}">
+        <td class="l mono">${esc(fmtDate(g.date))}</td><td class="l">${esc(g.opponent)}</td>
+        <td class="l"><span class="res ${esc(g.result)}">${RESULT_LABEL[g.result] ?? '—'}</span>${g.ot ? ` <span style="color:var(--muted);font-size:12px">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}</td>
+        <td>${c ? x.sa : '<span class="tag ns">no shots</span>'}</td><td>${x.ga}${x.en ? `<span class="tag en">+${x.en} EN</span>` : ''}</td>
+        <td>${c ? x.sv : ''}</td><td><b>${c ? fmtSvp(x.svp) : ''}</b></td><td class="mono">${fmtMin(x.min)}</td>
+        <td><div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit">✎</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete">✕</button></div></td></tr>`; }).join('')}
+      <tr class="tot"><td class="l" colspan="3">Season</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td><td></td></tr></tbody>
+    </table></div></div>`;
 }
 
-// ── ADD / DELETE ──────────────────────────────────────────────────────────────
-async function addGame() {
-  const g = {
-    id: uid(),
-    date: document.getElementById('f-date').value,
-    season: document.getElementById('f-season-add').value.trim(),
-    venue: document.getElementById('f-venue-add').value.trim(),
-    div: document.getElementById('f-div').value.trim(),
-    opponent: document.getElementById('f-opp').value.trim(),
-    gf: parseInt(document.getElementById('f-gf').value)||0,
-    sa: parseInt(document.getElementById('f-sa').value)||0,
-    ga: parseInt(document.getElementById('f-ga').value)||0,
-    en: parseInt(document.getElementById('f-en').value)||0,
-    result: document.getElementById('f-res').value,
-    ot: document.getElementById('f-ot').value,
-    notes: document.getElementById('f-notes').value.trim()
+async function renameSeason() {
+  const from = $('f-detail').value; if (!from) return;
+  const to = (prompt(`Rename “${from}” to:\n(Use an existing season name to merge them.)`, from) || '').trim();
+  if (!to || to === from) return;
+  const next = games.map(g => g.season === from ? { ...g, season: to } : g);
+  try { await api('PUT', '/api/games', next); games = next; refresh(); $('f-detail').value = to; renderSeasonDetail(); toast(`Renamed to “${to}”`); }
+  catch (e) { toast('Rename failed: ' + e.message, { err: true }); await reload(); refresh(); }
+}
+
+// ── Pickers & datalists ──────────────────────────────────────────────────────
+function fillSelect(sel, items, allLabel) {
+  const cur = sel.value;
+  sel.innerHTML = (allLabel ? `<option value="">${allLabel}</option>` : '') + items.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+  if (items.includes(cur) || (allLabel && cur === '')) sel.value = cur;
+}
+function fillPickers() {
+  const seasons = seasonsSorted();
+  const venues = [...new Set(games.map(g => g.venue).filter(Boolean))].sort();
+  const opps = [...new Set(games.map(g => g.opponent).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  fillSelect($('f-season'), seasons.slice().reverse(), 'All seasons');
+  fillSelect($('f-venue'), venues, 'All rinks');
+  const det = $('f-detail'), had = det.value;
+  fillSelect(det, seasons.slice().reverse());
+  if (!seasons.includes(had) && seasons.length) det.value = seasons.at(-1);
+  $('dl-season').innerHTML = seasons.slice().reverse().map(s => `<option value="${esc(s)}">`).join('');
+  $('dl-venue').innerHTML = venues.map(s => `<option value="${esc(s)}">`).join('');
+  $('dl-opp').innerHTML = opps.map(s => `<option value="${esc(s)}">`).join('');
+}
+
+// ── Add / edit form ──────────────────────────────────────────────────────────
+const F = id => $(id);
+function readForm() {
+  return {
+    date: F('f-date').value, season: F('f-season-in').value.trim(), venue: F('f-venue-in').value.trim(),
+    div: F('f-div').value.trim(), opponent: F('f-opp').value.trim(),
+    gf: intOrNull(F('f-gf').value), ga: int(F('f-ga').value), en: int(F('f-en').value), ot: F('f-ot').value,
+    sa: int(F('f-sa').value), mp: normMinutes(F('f-min').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
   };
-  const fb=document.getElementById('add-fb');
-  if(!g.season||!g.opponent){
-    fb.className='feedback err';fb.textContent='⚠ Season and Opponent required.';fb.style.display='inline';return;
+}
+function normMinutes(v) {
+  const s = String(v || '').trim(); if (!s) return '';
+  const m = minutesOf({ mp: s }); if (m == null) return s; // keep as typed; validation flags it
+  const mm = Math.floor(m), ss = Math.round((m - mm) * 60);
+  return `${mm}:${String(ss).padStart(2, '0')}`;
+}
+function autoResult(f) {
+  if (f.gf == null) return null;
+  if (f.gf > f.ga) return 'W';
+  if (f.gf < f.ga) return f.ot ? 'OTL' : 'L';
+  return f.ot ? 'BAD' : 'T';
+}
+function validate(f) {
+  const errs = [], warns = [], infos = [];
+  let result = f.resultChoice === 'auto' ? autoResult(f) : f.resultChoice;
+  if (!f.season) errs.push('Season is required.');
+  if (!f.opponent) errs.push('Opponent is required.');
+  if (!f.date) warns.push('No date: the game will sort by its season instead.');
+  if (f.en > f.ga) errs.push('Empty-net goals can’t be more than total goals against.');
+  const gga = f.ga - Math.min(f.en, f.ga);
+  if (f.sa > 0 && gga > f.sa) errs.push(`You can’t allow ${gga} goal${gga === 1 ? '' : 's'} on ${f.sa} shot${f.sa === 1 ? '' : 's'}. Check shots on you.`);
+  if (f.sa === 0) infos.push('No shots entered: the game is saved but left out of your stats.');
+  if (f.mp && minutesOf({ mp: f.mp }) == null) errs.push('Minutes should look like 51 or 50:47.');
+  if (f.resultChoice === 'auto') {
+    if (result === null) errs.push('Enter goals for, or pick the decision yourself.');
+    if (result === 'BAD') { errs.push('A game decided in OT or a shootout can’t end tied. Count the winning goal in the final score.'); result = null; }
+  } else if (f.gf != null) {
+    const auto = autoResult(f);
+    if (auto && auto !== 'BAD' && f.resultChoice !== 'ND' && auto !== f.resultChoice) warns.push(`The score says ${RESULT_LABEL[auto]}, but you picked ${RESULT_LABEL[f.resultChoice]}.`);
   }
-  games.push(g);
-  await apiSave();
-  refreshAll();
-  fb.className='feedback';
-  fb.textContent=`✓ Saved: ${g.season} vs ${g.opponent}${g.sa===0?' (0 SA — excluded from stats)':''}`;
-  fb.style.display='inline';
-  setTimeout(()=>fb.style.display='none',4000);
-  clearForm();
+  if (f.ot && result === 'L') warns.push('A loss in OT or a shootout usually counts as an OT/SO loss.');
+  if (f.date && f.opponent) {
+    const dup = games.find(g => g.id !== editingId && g.date === f.date && String(g.opponent || '').toLowerCase() === f.opponent.toLowerCase());
+    if (dup) warns.push(`You already have a game vs ${dup.opponent} on ${dup.date}.`);
+  }
+  return { errs, warns, infos, result };
 }
-
-async function delGame(id) {
-  if(!confirm('Delete this game?'))return;
-  games=games.filter(g=>g.id!==id);
-  await apiSave();
-  renderDashboard();
-  renderLog();
+function renderPreview() {
+  const f = readForm(), v = validate(f);
+  const g = { ...f, result: v.result || '?' }, x = lineOf(g);
+  $('preview').innerHTML = `
+    <h4>What gets saved</h4>
+    <div class="pv-grid">
+      <div><div class="v">${v.result && v.result !== 'BAD' ? RESULT_LABEL[v.result] : '—'}</div><div class="l">Decision</div></div>
+      <div><div class="v">${x.sa || '—'}</div><div class="l">Shots on you</div></div>
+      <div><div class="v">${x.ga}</div><div class="l">Goals charged</div></div>
+      <div><div class="v">${x.sa ? x.sv : '—'}</div><div class="l">Saves</div></div>
+      <div><div class="v">${x.sa ? fmtSvp(x.svp) : '—'}</div><div class="l">Save %</div></div>
+      <div><div class="v">${f.gf != null ? `${f.gf}–${f.ga}` : '—'}</div><div class="l">Final${f.ot ? ' (' + OT_LABEL[f.ot] + ')' : ''}</div></div>
+    </div>
+    <div class="msgs">
+      ${v.errs.map(m => `<div class="msg err">${esc(m)}</div>`).join('')}
+      ${v.warns.map(m => `<div class="msg warn">${esc(m)}</div>`).join('')}
+      ${v.infos.map(m => `<div class="msg info">${esc(m)}</div>`).join('')}
+      ${f.en ? `<div class="msg info">${f.en} empty-net goal${f.en > 1 ? 's' : ''} won’t count against you.</div>` : ''}
+    </div>`;
+  $('save-btn').disabled = v.errs.length > 0;
+  F('f-sa').classList.toggle('bad', f.sa > 0 && (f.ga - Math.min(f.en, f.ga)) > f.sa);
+  F('f-en').classList.toggle('bad', f.en > f.ga);
+  $('min-hint').textContent = `Blank = full game (${settings.default_minutes} min)`;
 }
-
-function clearForm() {
-  ['f-date','f-season-add','f-venue-add','f-div','f-opp','f-notes'].forEach(i=>document.getElementById(i).value='');
-  ['f-gf','f-sa','f-ga','f-en'].forEach(i=>document.getElementById(i).value='');
-  document.getElementById('f-res').value='W';
-  document.getElementById('f-ot').value='';
+function startNewGame(clearSticky) {
+  editingId = null; formIsEdit = false;
+  $('form-title').textContent = 'Add game';
+  $('edit-flag').classList.remove('show');
+  $('save-btn').textContent = 'Save game';
+  ['f-date', 'f-opp', 'f-gf', 'f-ga', 'f-en', 'f-sa', 'f-min', 'f-notes'].forEach(id => F(id).value = '');
+  F('f-ot').value = ''; F('f-res').value = 'auto';
+  const last = clearSticky ? {} : store.get('gv-last', {});
+  F('f-season-in').value = last.season || ''; F('f-venue-in').value = last.venue || ''; F('f-div').value = last.div || '';
+  renderPreview();
 }
-
-// ── IMPORT / EXPORT ───────────────────────────────────────────────────────────
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(games, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'games.json';
-  a.click();
+function startEdit(id) {
+  const g = games.find(x => x.id === id); if (!g) return;
+  editingId = id; formIsEdit = true;
+  location.hash = '#add';
+  $('form-title').textContent = 'Edit game';
+  $('edit-flag').classList.add('show');
+  $('save-btn').textContent = 'Save changes';
+  F('f-date').value = g.date || ''; F('f-season-in').value = g.season || ''; F('f-venue-in').value = g.venue || '';
+  F('f-div').value = g.div || ''; F('f-opp').value = g.opponent || '';
+  F('f-gf').value = g.gf ?? ''; F('f-ga').value = g.ga ?? ''; F('f-en').value = g.en || '';
+  F('f-ot').value = g.ot || ''; F('f-sa').value = g.sa ?? ''; F('f-min').value = g.mp || ''; F('f-notes').value = g.notes || '';
+  // Keep the saved decision unless the score clearly backs it up.
+  const auto = autoResult({ gf: intOrNull(g.gf), ga: int(g.ga), ot: g.ot || '' });
+  F('f-res').value = (auto && auto === g.result) ? 'auto' : (['W', 'L', 'OTL', 'T', 'ND'].includes(g.result) ? g.result : 'auto');
+  renderPreview();
 }
-
-function exportCSV() {
-  const headers = ['date','season','venue','div','opponent','gf','sa','ga','en','sv','sv_pct','gaa','result','ot','mp','notes'];
-  const rows = games.map(g => {
-    const sa=g.sa||0, ga=g.ga||0;
-    return [
-      g.date||'', g.season, g.venue, g.div||'', g.opponent,
-      g.gf||0, sa, ga, g.en||0,
-      sa>0?sa-ga:'', sa>0?((sa-ga)/sa).toFixed(4):'',
-      '', g.result, g.ot||'', g.mp||'', g.notes||''
-    ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
-  });
-  const csv = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'games.csv';
-  a.click();
-}
-
-function importJSON() {
-  const file = document.getElementById('import-file').files[0];
-  const fb = document.getElementById('import-fb');
-  if (!file) { fb.className='feedback err'; fb.textContent='⚠ No file selected.'; fb.style.display='inline'; return; }
-  const reader = new FileReader();
-  reader.onload = async e => {
-    try {
-      const incoming = JSON.parse(e.target.result);
-      if (!Array.isArray(incoming)) throw new Error('Expected a JSON array');
-      let added = 0, skipped = 0;
-      for (const g of incoming) {
-        const isDup = games.some(ex =>
-          ex.date === g.date && ex.opponent === g.opponent && ex.sa === g.sa
-        );
-        if (isDup) { skipped++; continue; }
-        games.push({...g, id: g.id || uid()});
-        added++;
-      }
-      await apiSave();
-      refreshAll();
-      fb.className='feedback';
-      fb.textContent=`✓ Imported ${added} games. ${skipped} duplicates skipped.`;
-      fb.style.display='inline';
-    } catch(err) {
-      fb.className='feedback err';
-      fb.textContent=`✗ Error: ${err.message}`;
-      fb.style.display='inline';
+async function saveForm(e) {
+  e.preventDefault();
+  const f = readForm(), v = validate(f);
+  if (v.errs.length) { renderPreview(); return; }
+  const { resultChoice, ...rest } = f;
+  const orig = editingId ? games.find(g => g.id === editingId) : {};
+  const game = { ...orig, ...rest, result: v.result };
+  $('save-btn').disabled = true;
+  try {
+    if (editingId) {
+      const saved = await api('PUT', `/api/games/${encodeURIComponent(editingId)}`, game);
+      games = games.map(g => g.id === editingId ? saved : g);
+      toast(`Updated: vs ${saved.opponent}`);
+      editingId = null; refresh(); location.hash = '#games';
+    } else {
+      const saved = await api('POST', '/api/games', game);
+      games.push(saved);
+      store.set('gv-last', { season: f.season, venue: f.venue, div: f.div });
+      toast(`Saved: vs ${saved.opponent}${counts(saved) ? '' : ' (no shots, not counted)'}`);
+      refresh(); startNewGame(false); F('f-date').focus();
     }
+  } catch (err) { toast('Not saved: ' + err.message, { err: true }); $('save-btn').disabled = false; }
+}
+
+async function deleteGame(id) {
+  const g = games.find(x => x.id === id); if (!g) return;
+  if (!confirm(`Delete the game vs ${g.opponent}${g.date ? ' on ' + g.date : ''}?`)) return;
+  try {
+    await api('DELETE', `/api/games/${encodeURIComponent(id)}`);
+    games = games.filter(x => x.id !== id); refresh();
+    toast(`Deleted: vs ${g.opponent}`, { action: 'Undo', onAction: async () => {
+      try { const back = await api('POST', '/api/games', g); games.push(back); refresh(); toast('Restored'); }
+      catch (e) { toast('Undo failed: ' + e.message, { err: true }); }
+    }});
+  } catch (e) { toast('Delete failed: ' + e.message, { err: true }); await reload(); refresh(); }
+}
+
+// ── Import / export ──────────────────────────────────────────────────────────
+const RESULT_MAP = { W: 'W', WIN: 'W', OTW: 'W', SOW: 'W', L: 'L', LOSS: 'L', OTL: 'OTL', SOL: 'OTL', T: 'T', TIE: 'T', ND: 'ND' };
+function normalizeGame(g) {
+  const ga = int(g.ga ?? g.goals_against), r = String(g.result ?? '').toUpperCase().trim();
+  let ot = String(g.ot ?? '').toUpperCase().trim(); if (!['OT', 'SO'].includes(ot)) ot = '';
+  return {
+    ...g,
+    id: g.id ? String(g.id) : undefined,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(g.date ?? '')) ? g.date : '',
+    season: String(g.season ?? '').trim(), venue: String(g.venue ?? '').trim(), div: String(g.div ?? g.division ?? '').trim(),
+    opponent: String(g.opponent ?? '').trim(),
+    gf: intOrNull(g.gf ?? g.goals_for), sa: int(g.sa ?? g.shots_against), ga, en: Math.min(int(g.en), ga),
+    result: RESULT_MAP[r] || '?', ot, mp: String(g.mp ?? '').trim(), notes: String(g.notes ?? '').trim(),
   };
-  reader.readAsText(file);
+}
+const dupKey = g => [g.date || '', g.season, g.opponent, int(g.sa), int(g.ga)].map(v => String(v).toLowerCase()).join('|');
+async function importJSON() {
+  const file = $('import-file').files[0];
+  if (!file) { toast('Pick a file first.', { err: true }); return; }
+  let incoming;
+  try { incoming = JSON.parse(await file.text()); if (!Array.isArray(incoming)) throw new Error('the file should be a list of games'); }
+  catch (e) { toast('Can’t read that file: ' + e.message, { err: true }); return; }
+  const have = new Set(games.map(dupKey)); let added = 0, dup = 0, bad = 0;
+  const next = games.slice(); const ids = new Set(games.map(g => g.id));
+  for (const raw of incoming) {
+    const g = normalizeGame(raw || {});
+    if (!g.season || !g.opponent) { bad++; continue; }
+    const k = dupKey(g); if (have.has(k)) { dup++; continue; }
+    if (g.id && ids.has(g.id)) delete g.id;
+    have.add(k); next.push(g); added++;
+  }
+  if (!added) { $('import-report').textContent = `Nothing new: ${dup} already here${bad ? `, ${bad} missing season or opponent` : ''}.`; return; }
+  try {
+    await api('PUT', '/api/games', next.map(normalizeGame));
+    await reload(); refresh();
+    $('import-report').textContent = `Added ${added}. Skipped ${dup} duplicate${dup === 1 ? '' : 's'}${bad ? ` and ${bad} without a season or opponent` : ''}.`;
+    toast(`Imported ${added} games`);
+  } catch (e) { toast('Import failed: ' + e.message, { err: true }); }
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportCSV() {
+  const head = ['date', 'season', 'venue', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
+  const rows = games.slice().sort(chrono).map(g => { const x = lineOf(g); return [
+    g.date, g.season, g.venue, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
+    counts(g) ? x.sv : '', counts(g) ? x.svp.toFixed(3) : '', g.mp, counts(g) ? 'yes' : 'no', g.notes]; });
+  const csv = [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  download('games.csv', '\ufeff' + csv, 'text/csv');
 }
 
-async function clearAll() {
-  if (!confirm('Delete ALL games? This cannot be undone.')) return;
-  games = [];
-  await apiSave();
-  refreshAll();
+// ── Settings, backups, danger ────────────────────────────────────────────────
+function renderSettings() { $('s-basis').value = settings.gaa_basis; $('s-min').value = settings.default_minutes; }
+async function saveSettings(e) {
+  e.preventDefault();
+  const next = { gaa_basis: $('s-basis').value, default_minutes: Math.min(200, Math.max(1, int($('s-min').value) || 60)) };
+  try { settings = await api('PUT', '/api/settings', next); toast('Settings saved'); refresh(); }
+  catch (err) { toast('Settings not saved: ' + err.message, { err: true }); }
+}
+async function renderBackups() {
+  const t = $('backups-table');
+  try {
+    const list = await http('GET', '/api/backups');
+    const when = n => { const m = n.match(/games-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}` : n; };
+    t.innerHTML = list.length
+      ? `<thead><tr><th class="l">Saved</th><th>Games</th><th></th></tr></thead><tbody>${list.map(b => `<tr><td class="l mono">${esc(when(b.name))}</td><td>${b.games ?? '?'}</td><td><button class="btn btn-ghost btn-sm" data-restore="${esc(b.name)}" type="button">Restore</button></td></tr>`).join('')}</tbody>`
+      : '<tbody><tr><td class="empty">No backups yet. One is made before every change.</td></tr></tbody>';
+  } catch (e) { t.innerHTML = `<tbody><tr><td class="empty">Couldn’t load backups: ${esc(e.message)}</td></tr></tbody>`; }
+}
+async function restoreBackup(name) {
+  if (!confirm('Replace your current games with this backup? Your current games are backed up first.')) return;
+  try { await api('POST', `/api/backups/${encodeURIComponent(name)}/restore`); await reload(); refresh(); renderBackups(); toast('Backup restored'); }
+  catch (e) { toast('Restore failed: ' + e.message, { err: true }); }
+}
+async function deleteAll() {
+  if (!games.length) return;
+  if (prompt(`This deletes all ${games.length} games. Type DELETE to confirm.`) !== 'DELETE') return;
+  try { await api('PUT', '/api/games', []); games = []; refresh(); renderBackups(); toast('All games deleted. Restore them from Backups if needed.'); }
+  catch (e) { toast('Delete failed: ' + e.message, { err: true }); }
 }
 
-// ── NAV ───────────────────────────────────────────────────────────────────────
-function goNav(panel, btn) {
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('panel-'+panel).classList.add('active');
-  if(btn) btn.classList.add('active');
-  if(panel==='gamelog') renderLog();
-  if(panel==='seasons') renderSeasonDetail();
+// ── Toast ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, opts = {}) {
+  const el = $('toast'), btn = $('toast-btn');
+  $('toast-msg').textContent = msg;
+  el.classList.toggle('err', !!opts.err);
+  btn.hidden = !opts.action;
+  if (opts.action) { btn.textContent = opts.action; btn.onclick = () => { el.classList.remove('show'); opts.onAction(); }; }
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), opts.action ? 7000 : opts.err ? 6000 : 3000);
 }
 
-function populateFilters() {
-  const seasons=[...new Set(games.map(g=>g.season))].sort((a,b)=>seasonOrder(a)-seasonOrder(b));
-  const venues=[...new Set(games.map(g=>g.venue))].sort();
-  ['f-season','f-detail-season'].forEach(id=>{
-    const sel=document.getElementById(id);
-    while(sel.options.length>1) sel.remove(1);
-    seasons.forEach(s=>sel.appendChild(new Option(s,s)));
-  });
-  const selv=document.getElementById('f-venue');
-  while(selv.options.length>1) selv.remove(1);
-  venues.forEach(v=>selv.appendChild(new Option(v,v)));
-  // datalists for add form
-  const dl=document.getElementById('season-dl'); dl.innerHTML='';
-  seasons.forEach(s=>{const o=document.createElement('option');o.value=s;dl.appendChild(o);});
-  const vdl=document.getElementById('venue-dl'); vdl.innerHTML='';
-  venues.forEach(v=>{const o=document.createElement('option');o.value=v;vdl.appendChild(o);});
-}
+// ── Wiring ───────────────────────────────────────────────────────────────────
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-edit],[data-del],[data-sort],[data-restore],[data-season]');
+  if (!t) return;
+  if (t.dataset.edit) startEdit(t.dataset.edit);
+  else if (t.dataset.del) deleteGame(t.dataset.del);
+  else if (t.dataset.restore) restoreBackup(t.dataset.restore);
+  else if (t.dataset.season !== undefined) { $('f-detail').value = t.dataset.season; }
+  else if (t.dataset.sort) {
+    const k = t.dataset.sort;
+    sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: ['date', 'sa', 'sv', 'svp', 'min', 'ga'].includes(k) ? -1 : 1 };
+    renderGames();
+  }
+});
+['q', 'f-season', 'f-venue', 'f-result'].forEach(id => $(id).addEventListener('input', renderGames));
+$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-venue', 'f-result'].forEach(id => $(id).value = ''); renderGames(); });
+$('f-detail').addEventListener('change', renderSeasonDetail);
+$('rename-season').addEventListener('click', renameSeason);
+$('game-form').addEventListener('input', renderPreview);
+$('game-form').addEventListener('submit', saveForm);
+$('clear-form').addEventListener('click', () => editingId ? startEdit(editingId) : startNewGame(true));
+$('cancel-edit').addEventListener('click', () => { editingId = null; location.hash = '#games'; });
+$('settings-form').addEventListener('submit', saveSettings);
+$('export-json').addEventListener('click', () => download('games.json', JSON.stringify(games, null, 2), 'application/json'));
+$('export-csv').addEventListener('click', exportCSV);
+$('import-btn').addEventListener('click', importJSON);
+$('delete-all').addEventListener('click', deleteAll);
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#add')) editingId = null; route(); });
 
-function refreshAll() {
-  populateFilters();
-  renderDashboard();
-}
-
-// ── INIT ──────────────────────────────────────────────────────────────────────
+$('footer').innerHTML = `GoalieVault <b>v${APP_VERSION}</b>`;
 (async () => {
-  await apiLoad();
-  populateFilters();
-  renderDashboard();
+  await reload();
+  buildSeasonStarts(); fillPickers(); startNewGame(false); route();
+  try {
+    const h = await http('GET', '/api/health');
+    if (h.version && h.version !== APP_VERSION) {
+      $('banner').textContent = `This page is v${APP_VERSION} but the server is running v${h.version}. Refresh the page (Ctrl+F5) to load the latest version.`;
+      $('banner').classList.add('show');
+    }
+    $('footer').innerHTML = `GoalieVault <b>v${APP_VERSION}</b> · server v${esc(h.version)}`;
+  } catch {}
 })();
 </script>
-<footer style="text-align:center;padding:20px;font-family:'DM Mono',monospace;font-size:11px;color:#aab8c8">
-  GoalieVault <span style="color:#f5a623;font-weight:700">v1.4</span> — EN goals excluded from GA, SV%, GAA &amp; SO
-</footer>
 </body>
 </html>

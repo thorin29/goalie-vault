@@ -1,111 +1,99 @@
 # GoalieVault 🥅
 
-A self-hosted hockey goalie stats tracker. Built for Unraid + Traefik + Authelia but works with any Docker setup.
+A self-hosted stats tracker for hockey goalies. One small Docker container, your data in a JSON file you own.
 
 ## Features
 
-- Track games by season and venue with full goalie stats (SA, GA, SV, SV%, GAA, SO)
-- Career overview and season-by-season breakdowns
-- Game log with filtering by season, venue, and result
-- Games with 0 shots against are stored but excluded from stats
-- Import / Export JSON and CSV
-- Data persists in a Docker volume — survives container restarts and updates
+- Career, season and per-rink stats: GP, record, SA, GA, saves, SV%, GAA, shutouts
+- Save-percentage-by-season chart, personal bests and your last five games
+- Game list with search, filters, sortable columns and a totals row for whatever you've filtered (handy for "how do I do against this team?")
+- Add and **edit** games, with a live preview of exactly what will be saved and checks that stop impossible entries
+- Rename or merge seasons in one step
+- Import and export (JSON and CSV)
+- Automatic backup before every change, with one-click restore
+- Works on phones
 
----
+## How the stats are counted
 
-## Quick Start
+| Stat | Rule |
+|------|------|
+| Counted games | Games with 0 shots recorded are saved but left out of every stat (the scorekeeper didn't enter shots). |
+| GA | Goals charged to the goalie: goals against **minus empty-net goals**. |
+| SA | Shots on the goalie. Empty-net shots aren't included. |
+| SV / SV% | SA − GA, and SV ÷ SA, shown hockey-style (`.912`). |
+| GAA | GA × 60 ÷ minutes played (NHL formula). Games with no minutes use the default game length. You can switch to "per game played" in Settings. |
+| Shutout | A counted game with **no** goals against at all. An empty-net goal ends the shutout, as in the NHL. |
+| Record | W–L–OTL, plus ties when you have any. "No decision" games count toward GP and stats but not the record. |
 
-### 1. Clone and configure
+## Run it
 
-```bash
-git clone https://github.com/thorin29/goalie-vault
-cd goalie-vault
-```
+### Unraid (Docker template)
 
-Edit `docker-compose.yml` — replace the two placeholders:
-- `goalievault.YOURDOMAIN.com` → your actual subdomain
-- `authelia@file` → your Authelia middleware name (check your other containers)
-- `proxy` → your Traefik Docker network name if different
+| Field | Value |
+|-------|-------|
+| Repository | `ghcr.io/thorin29/goalie-vault:latest` |
+| Port | container `8000` → any free host port |
+| Path | container `/data` → `/mnt/user/appdata/goalie-vault` |
 
-### 2. Deploy
+Open `http://SERVER-IP:PORT`. To update later, use **Force update** on the container.
+
+### Docker Compose
 
 ```bash
 docker compose up -d --build
 ```
 
-### 3. Import your data (optional)
+Edit the Traefik labels in `docker-compose.yml` (domain, Authelia middleware, network) first if you use them, or remove them.
 
-If you have an existing `games.json` export, go to **Import / Export** in the app and upload it. Or copy it directly into the Docker volume:
+## Your data
 
-```bash
-# Find the volume path
-docker volume inspect goalie-vault-data
+Everything lives in the `/data` volume:
 
-# Copy your file in
-cp /path/to/your/games.json /var/lib/docker/volumes/goalie-vault-data/_data/games.json
-
-# Restart to pick it up
-docker compose restart
+```
+/data/games.json      your games
+/data/settings.json   stat settings
+/data/backups/        the last 50 versions of games.json
 ```
 
----
+To bring in existing games, use **Data & settings → Import**, or drop a `games.json` into the folder and restart the container. Nothing personal ships in this repository: `static/seed.json` is an empty list.
 
-## Updating
-
-```bash
-git pull
-docker compose up -d --build
-```
-
-Your data lives in the Docker volume and is never touched by updates.
-
----
-
-## Traefik / Authelia labels
-
-The `docker-compose.yml` assumes:
-
-| Setting | Default | Change if… |
-|---------|---------|------------|
-| HTTP entrypoint | `web` | yours is named differently |
-| HTTPS entrypoint | `websecure` | yours is named differently |
-| Cert resolver | `letsencrypt` | yours has a different name |
-| Authelia middleware | `authelia@file` | yours is `authelia@docker` or similar |
-| Docker network | `proxy` | your Traefik network has a different name |
-
----
-
-## API
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/games` | Returns all games as JSON array |
-| POST | `/api/games` | Saves full games array |
-| DELETE | `/api/games/{id}` | Deletes a game by ID |
-| GET | `/api/health` | Health check |
-
----
-
-## Game object schema
+### Game record
 
 ```json
 {
-  "id": "a1b2c3d4",
-  "date": "2025-10-12",
-  "season": "Winter 2025",
-  "venue": "Nytex",
+  "id": "a1b2c3d4e5",
+  "date": "2026-10-12",
+  "season": "Winter 2026",
+  "venue": "Main Rink",
   "div": "DU",
   "opponent": "Chaos",
-  "gf": 3,
-  "sa": 28,
+  "gf": 4,
   "ga": 2,
-  "en": 0,
+  "en": 1,
+  "sa": 28,
   "result": "W",
   "ot": "",
-  "mp": "45:00",
+  "mp": "60:00",
   "notes": ""
 }
 ```
 
-`result` values: `W`, `L`, `OTL`  
-`ot` values: `""`, `OT`, `SO`
+`ga` is every goal on the scoreboard and `en` is how many of those were empty-net. `result` is `W`, `L`, `OTL`, `T` or `ND`. `ot` is `""`, `OT` or `SO`. `mp` is minutes played as `MM:SS`, or blank for a full game.
+
+## API
+
+| Method | Path | Does |
+|--------|------|------|
+| GET | `/api/games` | List games |
+| POST | `/api/games` | Add one game |
+| PUT | `/api/games/{id}` | Update one game |
+| DELETE | `/api/games/{id}` | Delete one game |
+| PUT | `/api/games` | Replace the whole list (import, rename, delete all) |
+| GET | `/api/backups` | List backups |
+| POST | `/api/backups/{name}/restore` | Restore a backup (the current list is backed up first) |
+| GET / PUT | `/api/settings` | Stat settings |
+| GET | `/api/health` | Status, version and game count |
+
+## Releases
+
+The version lives in `VERSION` and shows in the page footer. Every push to `main` builds the image through GitHub Actions and tags it `latest` and with that version.
