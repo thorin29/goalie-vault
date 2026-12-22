@@ -48,7 +48,8 @@ class Game(BaseModel):
 
     id: Optional[str] = None
     date: str = ""
-    season: str = Field(min_length=1)
+    season: str = Field(min_length=1)   # e.g. "Fall 2026"
+    team: str = ""                       # your team that season, e.g. "Blue Line" (optional)
     venue: str = ""          # rink or organization, e.g. "City Ice"
     rink: str = ""           # location within it, e.g. "North" (optional)
     div: str = ""
@@ -62,7 +63,7 @@ class Game(BaseModel):
     mp: str = ""
     notes: str = ""
 
-    @field_validator("season", "opponent", "venue", "rink", "div", "notes", "date", "mp", mode="before")
+    @field_validator("season", "team", "opponent", "venue", "rink", "div", "notes", "date", "mp", mode="before")
     @classmethod
     def _strip(cls, v):
         return v.strip() if isinstance(v, str) else ("" if v is None else str(v))

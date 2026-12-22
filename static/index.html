@@ -152,6 +152,10 @@ input[type=date]{padding-right:8px}
 .dd-chev:hover{background:var(--line2)}
 .dd-list{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;list-style:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-pop);padding:5px;max-height:300px;overflow-y:auto;min-width:180px}
 .dd.open .dd-list{display:block;animation:pop .12s ease-out}
+.dd-list{scrollbar-width:thin;scrollbar-color:#c9d3df transparent}
+.dd-list::-webkit-scrollbar{width:8px}
+.dd-list::-webkit-scrollbar-thumb{background:#c9d3df;border-radius:8px;border:2px solid #fff}
+.dd-list::-webkit-scrollbar-track{background:transparent}
 .dd.up .dd-list{top:auto;bottom:calc(100% + 6px)}
 @keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .dd.up.open .dd-list{animation-name:popup}
@@ -257,6 +261,8 @@ input[type=date]{padding-right:8px}
 .loc-add input{height:30px;width:170px;font-size:13px;border-radius:999px;padding:0 12px}
 .loc-add .btn{height:30px;font-size:14px;padding:0 12px;border-radius:999px}
 .sub-row td{background:#fbfcfe}
+.callout{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--gold-bg);border:1px solid #f0d58a;color:#5c3d00;border-radius:12px;padding:10px 10px 10px 16px;margin-bottom:16px;font-size:13px}
+.arrow-to{color:var(--faint);padding:0 6px}
 .sub-row td:first-child{padding-left:28px;color:var(--muted)}
 
 /* Toast */
@@ -289,6 +295,7 @@ footer b{color:var(--gold)}
 
 <!-- DASHBOARD -->
 <section id="panel-dashboard" class="panel">
+  <div id="split-callout"></div>
   <div class="sh">Career</div>
   <div class="hero" id="hero"></div>
   <div class="note" id="hero-note"></div>
@@ -298,6 +305,10 @@ footer b{color:var(--gold)}
       <div class="card">
         <div class="card-hdr"><span class="title">Save percentage by season</span><span class="sub" id="chart-sub"></span></div>
         <div class="chart" id="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="title">By team</span></div>
+        <div class="tbl-wrap"><table id="team-table"></table></div>
       </div>
       <div class="card">
         <div class="card-hdr"><span class="title">By rink / event</span></div>
@@ -329,6 +340,7 @@ footer b{color:var(--gold)}
     <div class="toolbar">
       <div class="fg grow"><label for="q">Search</label><input type="search" id="q" placeholder="Opponent, season, notes…"></div>
       <div class="fg"><label for="f-season">Season</label><select id="f-season" class="dd-enhance"></select></div>
+      <div class="fg"><label for="f-team">Team</label><select id="f-team" class="dd-enhance"></select></div>
       <div class="fg"><label for="f-venue">Rink / event</label><select id="f-venue" class="dd-enhance"></select></div>
       <div class="fg"><label for="f-result">Result</label><select id="f-result" class="dd-enhance">
         <option value="">All results</option><option value="W">Wins</option><option value="L">Losses</option>
@@ -347,8 +359,9 @@ footer b{color:var(--gold)}
   <div class="sh">Season detail</div>
   <div class="card ov">
     <div class="toolbar">
-      <div class="fg grow" style="max-width:420px"><label for="f-detail">Season</label><select id="f-detail" class="dd-enhance"></select></div>
+      <div class="fg grow" style="max-width:420px"><label for="f-detail">Season and team</label><select id="f-detail" class="dd-enhance"></select></div>
       <button class="btn btn-ghost btn-sm" id="rename-season" type="button">Rename season</button>
+      <button class="btn btn-ghost btn-sm" id="change-team" type="button">Change team</button>
     </div>
   </div>
   <div id="season-detail"></div>
@@ -363,11 +376,12 @@ footer b{color:var(--gold)}
       <form id="game-form" class="form-grid" autocomplete="off" novalidate>
         <div class="form-section"><span class="num">1</span>Game</div>
         <div class="fg"><label for="f-date">Date</label><input type="date" id="f-date"></div>
-        <div class="fg span3"><label for="f-season-in">Season</label><input type="text" id="f-season-in" placeholder="Pick or type a new season"></div>
+        <div class="fg"><label for="f-season-in">Season</label><input type="text" id="f-season-in" placeholder="e.g. Fall 2026"></div>
+        <div class="fg span2"><label for="f-team-in">Your team</label><input type="text" id="f-team-in" placeholder="Pick or add a team"></div>
         <div class="fg span2"><label for="f-venue-in">Rink / event</label><input type="text" id="f-venue-in" placeholder="Pick or add a rink"><span class="hint" id="rink-hint"></span></div>
         <div class="fg span2"><label for="f-rink">Location</label><input type="text" id="f-rink" placeholder="Optional, e.g. North"><span class="hint" id="loc-hint"></span></div>
         <div class="fg"><label for="f-div">Division</label><input type="text" id="f-div" placeholder="DU, DM…"></div>
-        <div class="fg span3"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add a team"></div>
+        <div class="fg span3"><label for="f-opp">Opponent</label><input type="text" id="f-opp" placeholder="Pick or add an opponent"></div>
 
         <div class="form-section"><span class="num">2</span>Final score</div>
         <div class="fg"><label for="f-gf">Goals for</label><div class="step"><input type="number" id="f-gf" min="0" inputmode="numeric" placeholder="—"></div></div>
@@ -416,6 +430,11 @@ footer b{color:var(--gold)}
           </div>
         </div>
       </div>
+      <div class="card" id="split-card" hidden>
+        <div class="card-hdr"><span class="title">Team names inside season names</span><span class="sub">Move them into the Team field</span></div>
+        <div class="tbl-wrap"><table id="split-table"></table></div>
+        <div class="card-body actions" style="border-top:1px solid var(--line2)"><button class="btn btn-primary btn-sm" type="button" id="split-apply">Split teams out</button><span class="note" style="margin:0">A backup is saved first.</span></div>
+      </div>
       <div class="card">
         <div class="card-hdr"><span class="title">Export</span><span class="sub">Your full game history</span></div>
         <div class="card-body actions">
@@ -454,7 +473,7 @@ footer b{color:var(--gold)}
 
 <script>
 'use strict';
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const PERIODS = 3;
 
 // ── Small helpers ────────────────────────────────────────────────────────────
@@ -577,6 +596,16 @@ function seasonStart(name) {
 }
 const seasonsSorted = () => [...new Set(games.map(g => g.season).filter(Boolean))].sort((a, b) => seasonStart(a).localeCompare(seasonStart(b)) || a.localeCompare(b));
 const effDate = g => g.date || seasonStart(g.season);
+// A team-season pair ("Fall 2026" + "Blue Line") is how games group for season stats.
+const tsKey = (season, team) => JSON.stringify([season || '', team || '']);
+const tsLabel = (season, team) => team ? `${season} · ${team}` : season;
+const gLabel = g => tsLabel(g.season, g.team);
+function teamSeasons() {
+  const m = new Map();
+  for (const g of games) if (g.season) m.set(tsKey(g.season, g.team), [g.season, g.team || '']);
+  return [...m.values()].sort((a, b) => seasonStart(a[0]).localeCompare(seasonStart(b[0])) || a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+}
+const inTS = (season, team) => g => g.season === season && (g.team || '') === team;
 const chrono = (a, b) => effDate(a).localeCompare(effDate(b));
 const uniq = (key) => [...new Set(games.map(g => String(g[key] || '').trim()).filter(Boolean))];
 // settings.rinks: { "City Ice": { period: 17, locations: ["North", …] }, … }
@@ -759,7 +788,7 @@ function route() {
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.panel === panel));
   document.querySelector('#nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (panel === 'add' && !editingId && formIsEdit) startNewGame(false);
-  if (panel === 'data') renderBackups();
+  if (panel === 'data') { renderBackups(); renderSplitCard(); }
   renderPanel(panel);
 }
 function renderPanel(p) {
@@ -799,7 +828,7 @@ function renderDashboard() {
   if (a.missing) bits.push(`${a.missing} game${a.missing > 1 ? 's' : ''} with no shot data ${a.missing > 1 ? 'aren’t' : 'isn’t'} counted`);
   if (a.en) bits.push(`${a.en} empty-net goal${a.en > 1 ? 's' : ''} not charged to you`);
   $('hero-note').textContent = bits.join(' · ');
-  renderChart(); renderVenueTable(); renderBests(); renderRecent();
+  renderChart(); renderTeamTable(); renderVenueTable(); renderBests(); renderRecent(); renderSplitCallout();
   $('season-table').innerHTML = seasonTableHTML();
 }
 
@@ -807,15 +836,22 @@ const STAT_HEAD = `<th>GP</th><th>Record</th><th>SA</th><th>GA</th><th>SV</th><t
 const statCells = a => `<td>${a.gp}</td><td>${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td><b>${fmtSvp(a.svp)}</b></td><td>${fmtGaa(a.gaa)}</td><td>${a.so}</td>`;
 
 function seasonTableHTML() {
-  const rows = seasonsSorted().map(s => {
-    const list = games.filter(g => g.season === s), a = aggregate(list);
+  const rows = teamSeasons().map(([s, t]) => {
+    const list = games.filter(inTS(s, t)), a = aggregate(list);
     const venues = [...new Set(list.map(g => g.venue).filter(Boolean))].join(', ');
-    return `<tr class="${a.gp ? '' : 'dim'}"><td class="l"><a href="#seasons" data-season="${esc(s)}">${esc(s)}</a></td><td class="l">${esc(venues)}</td>${statCells(a)}</tr>`;
+    return `<tr class="${a.gp ? '' : 'dim'}"><td class="l"><a href="#seasons" data-ts="${esc(tsKey(s, t))}">${esc(s)}</a></td><td class="l">${esc(t) || '<span class="sub-txt">—</span>'}</td><td class="l">${esc(venues)}</td>${statCells(a)}</tr>`;
   }).join('');
-  return `<thead><tr><th class="l">Season</th><th class="l">Rink / event</th>${STAT_HEAD}</tr></thead>
-    <tbody>${rows}<tr class="tot"><td class="l">Career</td><td></td>${statCells(aggregate(games))}</tr></tbody>`;
+  return `<thead><tr><th class="l">Season</th><th class="l">Team</th><th class="l">Rink / event</th>${STAT_HEAD}</tr></thead>
+    <tbody>${rows}<tr class="tot"><td class="l">Career</td><td></td><td></td>${statCells(aggregate(games))}</tr></tbody>`;
 }
 
+function renderTeamTable() {
+  const teams = [...new Set(games.map(g => g.team || ''))];
+  const rows = teams.map(t => ({ t, a: aggregate(games.filter(g => (g.team || '') === t)) }))
+    .sort((x, y) => y.a.gp - x.a.gp)
+    .map(({ t, a }) => `<tr><td class="l"><b>${esc(t) || '<span class="sub-txt">No team set</span>'}</b></td>${statCells(a)}</tr>`).join('');
+  $('team-table').innerHTML = `<thead><tr><th class="l">Team</th>${STAT_HEAD}</tr></thead><tbody>${rows}</tbody>`;
+}
 function renderVenueTable() {
   const venues = [...new Set(games.map(g => g.venue || '—'))];
   const rows = venues.map(v => ({ v, list: games.filter(g => (g.venue || '—') === v) }))
@@ -835,14 +871,14 @@ function renderBests() {
   const vg = games.filter(counts);
   const items = [];
   const top = (arr, f) => arr.reduce((b, g) => (b == null || f(g) > f(b) ? g : b), null);
-  const label = g => `vs ${esc(g.opponent)}<small>${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</small>`;
+  const label = g => `vs ${esc(g.opponent)}<small>${g.date ? esc(g.date) + ' · ' : ''}${esc(gLabel(g))}</small>`;
   const ms = top(vg, g => lineOf(g).sv);
   if (ms) items.push(['Most saves in a game', `${lineOf(ms).sv} saves ${label(ms)}`]);
   const bs = top(vg.filter(g => int(g.sa) >= 20), g => lineOf(g).svp + int(g.sa) / 1e6);
   if (bs) items.push(['Best save % (20+ shots)', `${fmtSvp(lineOf(bs).svp)} ${label(bs)}`]);
   const so = vg.filter(isShutout).sort(chrono);
   items.push(['Shutouts', so.length ? `${so.length}<small>last: vs ${esc(so.at(-1).opponent)}${so.at(-1).date ? ', ' + esc(so.at(-1).date) : ''}</small>` : '0']);
-  const seas = seasonsSorted().map(s => ({ s, a: aggregate(games.filter(g => g.season === s)) })).filter(x => x.a.gp >= 5);
+  const seas = teamSeasons().map(([s, t]) => ({ s: tsLabel(s, t), a: aggregate(games.filter(inTS(s, t))) })).filter(x => x.a.gp >= 5);
   const bsv = top(seas, x => x.a.svp ?? -1);
   if (bsv) items.push(['Best season save % (5+ GP)', `${fmtSvp(bsv.a.svp)}<small>${esc(bsv.s)}</small>`]);
   const bga = top(seas, x => -(x.a.gaa ?? 99));
@@ -857,7 +893,7 @@ function renderRecent() {
   const last = games.slice().sort((a, b) => chrono(b, a)).slice(0, 5);
   $('recent').innerHTML = last.map(g => {
     const x = lineOf(g);
-    return `<li><span class="who">${pill(g.result)}<div>vs ${esc(g.opponent)}<br><span class="k">${g.date ? esc(g.date) + ' · ' : ''}${esc(g.season)}</span></div></span>
+    return `<li><span class="who">${pill(g.result)}<div>vs ${esc(g.opponent)}<br><span class="k">${g.date ? esc(g.date) + ' · ' : ''}${esc(gLabel(g))}</span></div></span>
       <span class="val">${counts(g) ? `${x.sv}/${x.sa}<small>${fmtSvp(x.svp)}</small>` : '<span class="tag ns">no shots</span>'}</span></li>`;
   }).join('');
 }
@@ -909,6 +945,7 @@ function renderChart() {
 const COLS = [
   ['date', 'Date', 'l', g => effDate(g)],
   ['season', 'Season', 'l', g => seasonStart(g.season) + g.season],
+  ['team', 'Team', 'l', g => (g.team || '').toLowerCase()],
   ['venue', 'Rink', 'l', g => (g.venue || '').toLowerCase()],
   ['opponent', 'Opponent', 'l', g => (g.opponent || '').toLowerCase()],
   ['result', 'Result', 'l', g => g.result],
@@ -918,12 +955,12 @@ const COLS = [
   ['svp', 'SV%', '', g => lineOf(g).svp ?? -1],
 ];
 function filteredGames() {
-  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fr = $('f-result').value;
+  const q = $('q').value.trim().toLowerCase(), fs = $('f-season').value, fr = $('f-result').value, ft = $('f-team').value;
   const [fk, fvenue, floc] = $('f-venue').value ? JSON.parse($('f-venue').value) : [];
   return games.filter(g =>
-    (!fs || g.season === fs) && (!fr || g.result === fr) &&
+    (!fs || g.season === fs) && (!fr || g.result === fr) && (!ft || (g.team || '') === JSON.parse(ft)) &&
     (!fk || ((g.venue || '') === fvenue && (fk === 'v' || (g.rink || '') === floc))) &&
-    (!q || [g.opponent, g.season, g.notes, g.div, g.venue, g.rink].some(v => String(v || '').toLowerCase().includes(q))));
+    (!q || [g.opponent, g.season, g.team, g.notes, g.div, g.venue, g.rink].some(v => String(v || '').toLowerCase().includes(q))));
 }
 const resultCell = g => `${pill(g.result)}${g.ot ? `<span class="tag ot">${OT_LABEL[g.ot] || esc(g.ot)}</span>` : ''}${isShutout(g) ? '<span class="tag so">shutout</span>' : ''}`;
 const actionsCell = g => `<div class="row-actions"><button class="icon-btn" data-edit="${esc(g.id)}" title="Edit" aria-label="Edit game">${ICON.edit}</button><button class="icon-btn danger" data-del="${esc(g.id)}" title="Delete" aria-label="Delete game">${ICON.del}</button></div>`;
@@ -940,6 +977,7 @@ function renderGames() {
     return `<tr class="${c ? '' : 'dim'}">
       <td class="l mono">${esc(g.date || '—')}</td>
       <td class="l">${esc(g.season)}</td>
+      <td class="l">${esc(g.team)}</td>
       <td class="l">${esc(g.venue)}${whereLabel(g) ? ` <span class="sub-txt">${whereLabel(g)}</span>` : ''}</td>
       <td class="l">${esc(g.opponent)}</td>
       <td class="l">${resultCell(g)}</td>
@@ -951,15 +989,16 @@ function renderGames() {
     </tr>`;
   }).join('');
   const a = aggregate(list);
-  const tot = list.length ? `<tr class="tot"><td class="l" colspan="4">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td></tr>` : '';
-  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="10" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
+  const tot = list.length ? `<tr class="tot"><td class="l" colspan="5">${list.length === games.length ? 'All games' : 'Filtered'} · ${a.gp} GP · GAA ${fmtGaa(a.gaa)}</td><td class="l">${record(a)}</td><td>${a.sa}</td><td>${a.ga}</td><td>${a.sv}</td><td>${fmtSvp(a.svp)}</td><td></td></tr>` : '';
+  $('games-table').innerHTML = `<thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty">No games match.</td></tr>`}${tot}</tbody>`;
 }
 
 // ── Season detail ────────────────────────────────────────────────────────────
 function renderSeasonDetail() {
-  const s = $('f-detail').value, el = $('season-detail');
-  if (!s) { el.innerHTML = '<div class="card"><div class="empty">No seasons yet.</div></div>'; return; }
-  const list = games.filter(g => g.season === s).sort(chrono), a = aggregate(list);
+  const el = $('season-detail');
+  if (!$('f-detail').value) { el.innerHTML = '<div class="card"><div class="empty">No seasons yet.</div></div>'; return; }
+  const [s, t] = JSON.parse($('f-detail').value);
+  const list = games.filter(inTS(s, t)).sort(chrono), a = aggregate(list);
   el.innerHTML = `
     <div class="hero" style="grid-template-columns:repeat(3,1fr)">
       <div class="big"><div class="l">Save %</div><div class="v">${fmtSvp(a.svp)}</div><div class="s">${a.sv} saves on ${a.sa} shots</div></div>
@@ -978,13 +1017,55 @@ function renderSeasonDetail() {
     </table></div></div>`;
 }
 
-async function renameSeason() {
-  const from = $('f-detail').value; if (!from) return;
-  const to = (prompt(`Rename “${from}” to:\n(Use an existing season name to merge them.)`, from) || '').trim();
-  if (!to || to === from) return;
-  const next = games.map(g => g.season === from ? { ...g, season: to } : g);
-  try { await api('PUT', '/api/games', next); games = next; refresh(); setSelect('f-detail', to); renderSeasonDetail(); toast(`Renamed to “${to}”`); }
-  catch (e) { toast('Rename failed: ' + e.message, { err: true }); await reload(); refresh(); }
+// Rename the season, or change the team, for every game in the selected team-season.
+async function editTeamSeason(field) {
+  if (!$('f-detail').value) return;
+  const [season, team] = JSON.parse($('f-detail').value);
+  const from = field === 'season' ? season : team;
+  const label = field === 'season' ? 'season' : 'team';
+  const to = prompt(`${field === 'season' ? 'Rename season' : 'Change team'} for ${tsLabel(season, team)}:\n(Use an existing name to merge them.${field === 'team' ? ' Leave blank for no team.' : ''})`, from);
+  if (to === null) return;
+  const val = to.trim();
+  if (field === 'season' && !val) { toast('A season needs a name.', { err: true }); return; }
+  if (val === from) return;
+  const next = games.map(g => inTS(season, team)(g) ? { ...g, [field]: val } : g);
+  try {
+    await api('PUT', '/api/games', next); games = next; refresh();
+    setSelect('f-detail', field === 'season' ? tsKey(val, team) : tsKey(season, val)); renderSeasonDetail();
+    toast(val ? `${label[0].toUpperCase() + label.slice(1)} changed to “${val}”` : 'Team cleared');
+  } catch (e) { toast('Not saved: ' + e.message, { err: true }); await reload(); refresh(); }
+}
+
+// ── Split team names out of season names ─────────────────────────────────────
+// "Blue Line Winter 2023" → team "Blue Line", season "Winter 2023". Only for games with no team yet.
+const SPLIT_RE = /^(.+?)\s+((?:winter|spring|summer|fall|autumn)\s+(?:19|20)\d{2})$/i;
+function splitPlan() {
+  const m = new Map();
+  for (const g of games) {
+    if (g.team) continue;
+    const hit = String(g.season || '').match(SPLIT_RE); if (!hit) continue;
+    const k = g.season; if (!m.has(k)) m.set(k, { from: k, team: hit[1].trim(), season: hit[2].replace(/\b\w/, c => c.toUpperCase()), n: 0 });
+    m.get(k).n++;
+  }
+  return [...m.values()].sort((a, b) => seasonStart(a.from).localeCompare(seasonStart(b.from)));
+}
+function renderSplitCallout() {
+  const plan = splitPlan(), n = plan.reduce((t, p) => t + p.n, 0);
+  $('split-callout').innerHTML = plan.length
+    ? `<div class="callout"><span>${plan.length} season name${plan.length > 1 ? 's include' : ' includes'} a team name (like “${esc(plan[0].from)}”). Move the teams into their own field?</span><a class="btn btn-gold btn-sm" href="#data">Review ${n} games</a></div>` : '';
+}
+function renderSplitCard() {
+  const plan = splitPlan();
+  $('split-card').hidden = !plan.length;
+  $('split-table').innerHTML = plan.length ? `<thead><tr><th class="l">Now</th><th class="l">Team</th><th class="l">Season</th><th>Games</th></tr></thead><tbody>${plan.map(p =>
+    `<tr><td class="l">${esc(p.from)}</td><td class="l"><b>${esc(p.team)}</b></td><td class="l"><b>${esc(p.season)}</b></td><td>${p.n}</td></tr>`).join('')}</tbody>` : '';
+}
+async function applySplit() {
+  const plan = new Map(splitPlan().map(p => [p.from, p]));
+  if (!plan.size) return;
+  const next = games.map(g => (!g.team && plan.has(g.season)) ? { ...g, team: plan.get(g.season).team, season: plan.get(g.season).season } : g);
+  try { await api('PUT', '/api/games', next); games = next; refresh(); renderSplitCard(); renderBackups(); toast('Teams split out of season names'); }
+  catch (e) { toast('Not saved: ' + e.message, { err: true }); }
 }
 
 // ── Pickers ──────────────────────────────────────────────────────────────────
@@ -1007,10 +1088,14 @@ function fillVenueFilter() {
 function fillPickers() {
   const seasons = seasonsSorted();
   fillSelect($('f-season'), seasons.slice().reverse(), 'All seasons');
+  const ft = $('f-team'), curT = ft.value, teams = uniq('team').sort(byName);
+  ft.innerHTML = '<option value="">All teams</option>' + teams.map(t => `<option value="${esc(JSON.stringify(t))}">${esc(t)}</option>`).join('')
+    + (games.some(g => !g.team) && teams.length ? `<option value="${esc(JSON.stringify(''))}">No team set</option>` : '');
+  ft.value = [...ft.options].some(o => o.value === curT) ? curT : '';
   fillVenueFilter();
-  const det = $('f-detail'), had = det.value;
-  fillSelect(det, seasons.slice().reverse());
-  if (!seasons.includes(had) && seasons.length) det.value = seasons.at(-1);
+  const det = $('f-detail'), had = det.value, ts = teamSeasons();
+  det.innerHTML = ts.slice().reverse().map(([se, t]) => `<option value="${esc(tsKey(se, t))}">${esc(tsLabel(se, t))}</option>`).join('');
+  det.value = [...det.options].some(o => o.value === had) ? had : (ts.length ? tsKey(...ts.at(-1)) : '');
   syncSelects();
 }
 
@@ -1020,7 +1105,7 @@ const otValue = () => document.querySelector('input[name=ot]:checked')?.value ||
 const setOT = v => { const r = document.querySelector(`input[name=ot][value="${v || ''}"]`); if (r) r.checked = true; };
 function readForm() {
   return {
-    date: F('f-date').value, season: F('f-season-in').value.trim(), venue: F('f-venue-in').value.trim(),
+    date: F('f-date').value, season: F('f-season-in').value.trim(), team: F('f-team-in').value.trim(), venue: F('f-venue-in').value.trim(),
     rink: F('f-rink').value.trim(), div: F('f-div').value.trim(), opponent: F('f-opp').value.trim(),
     gf: intOrNull(F('f-gf').value), ga: int(F('f-ga').value), en: int(F('f-en').value), ot: otValue(),
     sa: int(F('f-sa').value), resultChoice: F('f-res').value, notes: F('f-notes').value.trim(),
@@ -1059,7 +1144,7 @@ function validate(f) {
 function renderRinkHint(f) {
   const el = $('rink-hint'), loc = $('loc-hint');
   const locs = locationsFor(f.venue);
-  loc.textContent = !f.venue ? '' : locs.length ? `${f.venue}: ${locs.join(', ')}` : `${f.venue} has no locations yet`;
+  loc.textContent = f.venue && locs.length ? `${f.venue}: ${locs.join(', ')}` : '';
   if (!f.venue) { el.textContent = ''; return; }
   const len = rinkLength(f.venue);
   el.innerHTML = len ? `${PERIODS} × ${len}-minute periods (${PERIODS * len} min)` : `No period length yet · <a href="#data">set it</a>`;
@@ -1096,7 +1181,7 @@ function startNewGame(clearSticky) {
   ['f-date', 'f-opp', 'f-gf', 'f-ga', 'f-en', 'f-sa', 'f-notes'].forEach(id => F(id).value = '');
   setOT(''); setSelect('f-res', 'auto');
   const last = clearSticky ? {} : store.get('gv-last', {});
-  F('f-season-in').value = last.season || ''; F('f-venue-in').value = last.venue || ''; F('f-rink').value = last.rink || ''; F('f-div').value = last.div || '';
+  F('f-season-in').value = last.season || ''; F('f-team-in').value = last.team || ''; F('f-venue-in').value = last.venue || ''; F('f-rink').value = last.rink || ''; F('f-div').value = last.div || '';
   renderPreview();
 }
 function startEdit(id) {
@@ -1106,7 +1191,7 @@ function startEdit(id) {
   $('form-title').textContent = 'Edit game';
   $('edit-flag').classList.add('show');
   $('save-btn').textContent = 'Save changes';
-  F('f-date').value = g.date || ''; F('f-season-in').value = g.season || ''; F('f-venue-in').value = g.venue || '';
+  F('f-date').value = g.date || ''; F('f-season-in').value = g.season || ''; F('f-team-in').value = g.team || ''; F('f-venue-in').value = g.venue || '';
   F('f-rink').value = g.rink || ''; F('f-div').value = g.div || ''; F('f-opp').value = g.opponent || '';
   F('f-gf').value = g.gf ?? ''; F('f-ga').value = g.ga ?? ''; F('f-en').value = g.en || '';
   setOT(g.ot); F('f-sa').value = g.sa ?? ''; F('f-notes').value = g.notes || '';
@@ -1137,7 +1222,7 @@ async function saveForm(e) {
     } else {
       const saved = await api('POST', '/api/games', game);
       games.push(saved);
-      store.set('gv-last', { season: f.season, venue: f.venue, rink: f.rink, div: f.div });
+      store.set('gv-last', { season: f.season, team: f.team, venue: f.venue, rink: f.rink, div: f.div });
       toast(`Saved: vs ${saved.opponent}${counts(saved) ? '' : ' (no shots, not counted)'}`);
       refresh(); startNewGame(false); F('f-date').focus();
     }
@@ -1220,13 +1305,13 @@ function normalizeGame(g) {
     ...g,
     id: g.id ? String(g.id) : undefined,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(g.date ?? '')) ? g.date : '',
-    season: String(g.season ?? '').trim(), venue: String(g.venue ?? '').trim(), rink: String(g.rink ?? '').trim(), div: String(g.div ?? g.division ?? '').trim(),
+    season: String(g.season ?? '').trim(), team: String(g.team ?? '').trim(), venue: String(g.venue ?? '').trim(), rink: String(g.rink ?? '').trim(), div: String(g.div ?? g.division ?? '').trim(),
     opponent: String(g.opponent ?? '').trim(),
     gf: intOrNull(g.gf ?? g.goals_for), sa: int(g.sa ?? g.shots_against), ga, en: Math.min(int(g.en), ga),
     result: RESULT_MAP[r] || '?', ot, mp: String(g.mp ?? '').trim(), notes: String(g.notes ?? '').trim(),
   };
 }
-const dupKey = g => [g.date || '', g.season, g.opponent, int(g.sa), int(g.ga)].map(v => String(v).toLowerCase()).join('|');
+const dupKey = g => [g.date || '', g.season, g.team || '', g.opponent, int(g.sa), int(g.ga)].map(v => String(v).toLowerCase()).join('|');
 async function importJSON() {
   const file = $('import-file').files[0];
   if (!file) { toast('Pick a file first.', { err: true }); return; }
@@ -1255,9 +1340,9 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function exportCSV() {
-  const head = ['date', 'season', 'venue', 'location', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
+  const head = ['date', 'season', 'team', 'venue', 'location', 'division', 'opponent', 'result', 'decided_in', 'goals_for', 'goals_against_total', 'empty_net_goals', 'goals_charged', 'shots_against', 'saves', 'save_pct', 'minutes', 'counted_in_stats', 'notes'];
   const rows = games.slice().sort(chrono).map(g => { const x = lineOf(g); return [
-    g.date, g.season, g.venue, g.rink, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
+    g.date, g.season, g.team, g.venue, g.rink, g.div, g.opponent, g.result, g.ot, g.gf ?? '', x.totalGA, x.en, x.ga, x.sa,
     counts(g) ? x.sv : '', counts(g) ? x.svp.toFixed(3) : '', g.mp, counts(g) ? 'yes' : 'no', g.notes]; });
   const csv = [head, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
   download('games.csv', '\ufeff' + csv, 'text/csv');
@@ -1302,6 +1387,7 @@ function toast(msg, opts = {}) {
 // ── Wiring ───────────────────────────────────────────────────────────────────
 document.querySelectorAll('select.dd-enhance').forEach(enhanceSelect);
 combo(F('f-season-in'), () => seasonsSorted().reverse(), 'season');
+combo(F('f-team-in'), () => uniq('team').sort(byName), 'team');
 combo(F('f-venue-in'), rinkNames, 'rink');
 combo(F('f-rink'), () => locationsFor(F('f-venue-in').value.trim()), 'location');
 combo(F('f-div'), () => uniq('div').sort((a, b) => a.localeCompare(b)), 'division');
@@ -1309,12 +1395,12 @@ combo(F('f-opp'), () => uniq('opponent').sort((a, b) => a.localeCompare(b)), 'te
 document.querySelectorAll('.step input').forEach(stepper);
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-edit],[data-del],[data-sort],[data-restore],[data-season]');
+  const t = e.target.closest('[data-edit],[data-del],[data-sort],[data-restore],[data-ts]');
   if (!t) return;
   if (t.dataset.edit) startEdit(t.dataset.edit);
   else if (t.dataset.del) deleteGame(t.dataset.del);
   else if (t.dataset.restore) restoreBackup(t.dataset.restore);
-  else if (t.dataset.season !== undefined) setSelect('f-detail', t.dataset.season);
+  else if (t.dataset.ts !== undefined) setSelect('f-detail', t.dataset.ts);
   else if (t.dataset.sort) {
     const k = t.dataset.sort;
     sort = sort.key === k ? { key: k, dir: -sort.dir } : { key: k, dir: ['date', 'sa', 'sv', 'svp', 'ga'].includes(k) ? -1 : 1 };
@@ -1322,10 +1408,12 @@ document.addEventListener('click', e => {
   }
 });
 $('q').addEventListener('input', renderGames);
-['f-season', 'f-venue', 'f-result'].forEach(id => $(id).addEventListener('change', renderGames));
-$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-venue', 'f-result'].forEach(id => $(id).value = ''); syncSelects(); renderGames(); });
+['f-season', 'f-team', 'f-venue', 'f-result'].forEach(id => $(id).addEventListener('change', renderGames));
+$('clear-filters').addEventListener('click', () => { $('q').value = ''; ['f-season', 'f-team', 'f-venue', 'f-result'].forEach(id => $(id).value = ''); syncSelects(); renderGames(); });
 $('f-detail').addEventListener('change', renderSeasonDetail);
-$('rename-season').addEventListener('click', renameSeason);
+$('rename-season').addEventListener('click', () => editTeamSeason('season'));
+$('change-team').addEventListener('click', () => editTeamSeason('team'));
+$('split-apply').addEventListener('click', applySplit);
 $('game-form').addEventListener('input', renderPreview);
 $('game-form').addEventListener('change', renderPreview);
 $('game-form').addEventListener('submit', saveForm);
